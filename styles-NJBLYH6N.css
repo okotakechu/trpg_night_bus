@@ -1,0 +1,1 @@
+button{padding:8px 12px;border:1px solid #ccc;border-radius:4px;background:#fff;cursor:pointer}button.active{background:#007bff;color:#fff;border-color:#007bff}.overlay{position:fixed;inset:0;background:#0000001a;z-index:1000}html,body{height:100%}body{margin:0;font-family:Hiragino Kaku Gothic ProN,Yu Gothic,Meiryo,system-ui,-apple-system,sans-serif}
