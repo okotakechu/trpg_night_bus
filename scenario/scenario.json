@@ -965,7 +965,17 @@
         {
           "text": "貨物室の奥の装置を確認する",
           "next": "cargo_destroy_confirm",
-          "conditions": "checked_cargo",
+          "conditions": {
+            "all": [
+              "checked_cargo",
+              {
+                "lt": [
+                  "cargo_destroy_attempts",
+                  3
+                ]
+              }
+            ]
+          },
           "minEffectiveRem": 10
         },
         {
@@ -1894,6 +1904,46 @@
       "choices": [],
       "background": "/scenario/bg/bg_bad_underwater.jpg"
     },
+    "hp_zero_pier_check": {
+      "id": "hp_zero_pier_check",
+      "title": "限界の一線",
+      "text": "激しい衝撃が全身を貫き、視界が真っ白に弾けた。すでに蓄積していた傷と落下ダメージで、意識が深い闇へ引きずり込まれていく――だが、まだ完全に終わったわけではない！",
+      "check": {
+        "label": "薄れゆく意識に抗い、踏みとどまる",
+        "stat": "willpower",
+        "successNext": "ending_bad_jump_survive",
+        "failNext": "ending_bad_jump_fatal",
+        "successEffects": {
+          "hp": 1
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_splash_pier.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_jump_fatal": {
+      "id": "ending_bad_jump_fatal",
+      "title": "届かなかった生還",
+      "text": "固いアスファルトへ激しく叩きつけられた瞬間、視界が真っ白に弾けた。\n\nすでに蓄積していた傷と、猛スピードのバスから投げ出された衝撃が、体の限界を完全に超えている。手足にまったく力が入らず、凍える海風の中で呼吸すら浅くなっていく。\n\n遠ざかる視界の端で、青い夜行バスが桟橋の端を飛び出し、漆黒の海へと呑み込まれていくのが見えた——。",
+      "choices": [
+        {
+          "text": "遠のく意識の中で、目を閉じる",
+          "next": "ending_bad_jump_fatal_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_splash_pier.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_jump_fatal_final": {
+      "id": "ending_bad_jump_fatal_final",
+      "title": "尽きた体力",
+      "endingType": "bad",
+      "endingLabel": "BAD END — 尽きた体力",
+      "text": "凍てつく桟橋の上で、体温と感覚がみるみるうちに失われていく。\n\n遠くで微かにサイレンの音が響いた気もしたが、それが届くより先に、{{name}}の意識は深い暗闇の中へと静かに途絶えた——。",
+      "rpPrompt": "冷たい海風の中、意識が途切れる最後の瞬間、{{name}}の脳裏に浮かんだのは誰の顔、あるいはどんな思いだったろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_splash_pier.jpg"
+    },
     "loop_first_wake": {
       "id": "loop_first_wake",
       "title": "減速の気配",
@@ -2044,7 +2094,10 @@
         "successNext": "ending_destroy_1",
         "failNext": "cargo_destroy_fail",
         "failEffects": {
-          "hp": -1
+          "hp": -1,
+          "inc": {
+            "cargo_destroy_attempts": 1
+          }
         }
       },
       "choices": [],
@@ -2054,10 +2107,27 @@
       "id": "cargo_destroy_fail",
       "title": "頑丈な筐体",
       "text": "鈍い金属音が響き、強い反動が手首へ返ってくる。外殻に深い傷はついたが、装置はまだ青白い光を保ったまま動き続けている。",
+      "extraTexts": [
+        {
+          "conditions": {
+            "gte": [
+              "cargo_destroy_attempts",
+              3
+            ]
+          },
+          "text": "三度も全力で叩きつけたにもかかわらず、異質な外殻は致命的な破損に至らない。手首と腕は痺れてこれ以上ハンマーを振る力も残っていない。**自分にはこの装置を破壊することはできない**——そう悟るしかなかった。"
+        }
+      ],
       "choices": [
         {
           "text": "もう一度力を込めて叩き割る（5分）",
           "next": "cargo_destroy_check",
+          "conditions": {
+            "lt": [
+              "cargo_destroy_attempts",
+              3
+            ]
+          },
           "effects": {
             "inc": {
               "timer": 5
