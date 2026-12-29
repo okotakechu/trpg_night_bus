@@ -558,10 +558,7 @@
     <!-- エンディング後のリプレイ導線 -->
     <div class="ending-actions" *ngIf="current.endingType">
       <button type="button" class="primary-btn" (click)="replayWithSameCharacter()">
-        🔁 同じ主人公で最初から再挑戦
-      </button>
-      <button type="button" class="replay-sa-btn" (click)="replayFromHamamatsuSa()">
-        🧭 同じ主人公で浜松SA到着からやり直す
+        🔁 同じ主人公で最初からやり直す
       </button>
       <button type="button" class="replay-title-btn" (click)="reset()">
         タイトルに戻る（主人公を作り直す）
@@ -762,7 +759,7 @@
         <section class="rule-section">
           <h4>❤️ 体力（現在：{{ character.hp }}/{{ character.maxHp }}）</h4>
           <p class="rule-desc">
-            衝撃や無理な行動による負傷で減少します。体力が少なくなると（3以下で警告表示）、大きな危険に晒された際の生還が厳しくなります。
+            衝撃や無理な行動による負傷で減少します（3以下で警告表示）。<strong>0 になると踏みとどまり判定が発生</strong>し、成功すれば体力 1 で息を吹き返しますが、失敗すると力尽きて BAD END になります。
           </p>
         </section>
 

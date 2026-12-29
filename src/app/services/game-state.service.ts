@@ -527,10 +527,13 @@ export class GameStateService implements OnDestroy {
   }
 
   recordAchievedEnding(passageId: string): string[] {
-    const valid = ENDING_BADGE_CATALOG.some((e) => e.id === passageId);
+    // 飛び降り致命傷BAD ENDも既存のBAD ENDバッジとして記録する
+    const normalizedId =
+      passageId === 'ending_bad_jump_fatal_final' ? 'ending_bad_sink_final' : passageId;
+    const valid = ENDING_BADGE_CATALOG.some((e) => e.id === normalizedId);
     const current = this.loadAchievedEndings();
-    if (!valid || current.includes(passageId)) return current;
-    const next = [...current, passageId];
+    if (!valid || current.includes(normalizedId)) return current;
+    const next = [...current, normalizedId];
     try {
       localStorage.setItem(STORAGE_KEYS.ACHIEVED_ENDINGS, JSON.stringify(next));
     } catch {

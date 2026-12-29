@@ -895,7 +895,12 @@ export class ScenarioPlayer implements OnInit, OnDestroy {
     this.applyEffect(effects);
 
     let nextId = success ? check.successNext : check.failNext;
-    if (this.character.calm <= 0 && !this.isMadnessImmunePassage(this.currentId)) {
+    if (this.currentId === 'ending_bad_jump_check' && success && this.character.hp <= 0) {
+      nextId = 'hp_zero_pier_check';
+      notes.push('体力が 0 になった……！（踏みとどまり判定へ）');
+    } else if (this.currentId === 'hp_zero_pier_check' && success) {
+      notes.push('息を吹き返した！（体力 1 で復帰）');
+    } else if (this.character.calm <= 0 && !this.isMadnessImmunePassage(this.currentId)) {
       nextId =
         this.currentId === 'ending_bad_intro' || this.currentId === 'ending_bad_approach'
           ? 'madness_bad_pier'
@@ -1378,11 +1383,13 @@ export class ScenarioPlayer implements OnInit, OnDestroy {
       id === 'top' ||
       id === 'how_to_play' ||
       id.startsWith('madness_') ||
+      id === 'hp_zero_pier_check' ||
       id.startsWith('ending_true') ||
       id.startsWith('ending_normal') ||
       id.startsWith('ending_destroy') ||
       id.startsWith('ending_flirt') ||
       id.startsWith('ending_bad_sink') ||
+      id.startsWith('ending_bad_jump_fatal') ||
       id.startsWith('ending_bad_jump_survive') ||
       id.startsWith('ending_bad_early_survive')
     );
@@ -1476,6 +1483,7 @@ export class ScenarioPlayer implements OnInit, OnDestroy {
     }
     if (
       id.startsWith('madness_') ||
+      id === 'hp_zero_pier_check' ||
       id.startsWith('ending_bad') ||
       id.startsWith('ending_destroy') ||
       id === 'cargo_destroy_confirm' ||
@@ -1528,34 +1536,14 @@ export class ScenarioPlayer implements OnInit, OnDestroy {
     this.scrollToTop();
   }
 
-  /** 同じ主人公のまま最初から即座に2周目を開始（キャラ作成画面をスキップ） */
+  /** 同じ主人公のまま、全フラグ・所持品をリセットして最初からやり直す（キャラ作成画面をスキップ） */
   replayWithSameCharacter() {
     this.audio.playSe('click');
-    this.beginFreshRunWithCurrentCharacter('intro0', {});
-  }
-
-  /** 同じ主人公のまま1回目の浜松SA到着（通常・残り30分）から再挑戦 */
-  replayFromHamamatsuSa() {
-    this.audio.playSe('click');
-    this.beginFreshRunWithCurrentCharacter('sa_arrive_1', {
-      tried_home: true,
-      booked_ticket: true,
-      heard_delay: true,
-      helped_tourists: true,
-      loop_short: false,
-      loop_count: 1,
-      loop_stage: 1,
-      timer: 0,
-      in_sa_break: true,
-    });
-  }
-
-  private beginFreshRunWithCurrentCharacter(startPassageId: string, initialFlags: Record<string, any>) {
     this.character.hp = this.character.maxHp;
     this.character.calm = this.character.maxCalm;
     this.gameState.resetAll(true);
     this.gameState.saveCharacter(this.character);
-    this.flags = { ...initialFlags };
+    this.flags = {};
     this.rpNotes = [];
     this.playLog = [];
     this.logFilter = 'all';
@@ -1575,7 +1563,7 @@ export class ScenarioPlayer implements OnInit, OnDestroy {
     this.shareCopied = false;
     this.history = [this.scenario?.start || 'top'];
     this.gameState.saveFlags(this.flags);
-    this.navigateTo(startPassageId);
+    this.navigateTo('intro0');
   }
 
   /** 現在のシーンから遷移し得る次シーンの背景画像・立ち絵をバックグラウンドで先読み */

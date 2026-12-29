@@ -91,6 +91,47 @@ const MINI_SCENARIO = {
       choices: [],
     },
     ending_bad_sink_final: { id: 'ending_bad_sink_final', title: '漆黒の海へ', endingType: 'bad', text: 'BAD', choices: [] },
+    hp_zero_pier_check: {
+      id: 'hp_zero_pier_check',
+      title: '限界の一線',
+      text: '桟橋踏みとどまり',
+      check: {
+        label: '踏みとどまる',
+        stat: 'willpower',
+        successNext: 'ending_true_final',
+        failNext: 'ending_bad_jump_fatal',
+        successEffects: { hp: 1 },
+      },
+      choices: [],
+    },
+    ending_bad_jump_check: {
+      id: 'ending_bad_jump_check',
+      title: '決死の飛び降り',
+      text: '飛び降りる',
+      check: {
+        label: '受け身を取って飛び降りる',
+        stat: 'athletics',
+        successNext: 'ending_true_final',
+        failNext: 'ending_bad_sink_final',
+        successEffects: { hp: -5 },
+        failEffects: { hp: -8 },
+      },
+      choices: [],
+    },
+    ending_bad_jump_fatal: {
+      id: 'ending_bad_jump_fatal',
+      title: '届かなかった生還',
+      text: '致命傷',
+      choices: [{ text: '目を閉じる', next: 'ending_bad_jump_fatal_final' }],
+    },
+    ending_bad_jump_fatal_final: {
+      id: 'ending_bad_jump_fatal_final',
+      title: '尽きた体力',
+      endingType: 'bad',
+      endingLabel: 'BAD END — 尽きた体力',
+      text: '尽きた体力',
+      choices: [],
+    },
     ending_flirt_clerk_final: { id: 'ending_flirt_clerk_final', title: '恋は盲目', endingType: 'normal', text: 'FLIRT', choices: [] },
   },
 };
@@ -252,24 +293,55 @@ describe('ScenarioPlayer（全ギミック統合テスト）', () => {
     expect(component.currentId).toBe('sa_hub');
   });
 
-  it('G-5 & G-6: 2周目リプレイ導線（最初から／浜松SAから）とシーン別BGMマッピングが正しく動く', () => {
+  it('G-5 & G-6: 2周目リプレイ導線（同じ主人公で最初から・全フラグリセット）とシーン別BGMマッピングが正しく動く', () => {
     component.character.name = '霧島';
     component.character.hp = 4;
     component.character.calm = 2;
+    component.flags = { loop_stage: 2, installed_app: true, has_id_card: true, opened_home: true };
     (component as any).navigateTo('ending_true_final');
+    fixture.detectChanges();
     expect(audioSpy.playBgm).toHaveBeenCalledWith('dawn_true');
-
-    component.replayFromHamamatsuSa();
-    expect(component.currentId).toBe('sa_arrive_1');
-    expect(component.character.name).toBe('霧島');
-    expect(component.character.hp).toBe(component.character.maxHp);
-    expect(component.character.calm).toBe(component.character.maxCalm);
-    expect(component.remainingBreakMinutes).toBe(30);
-    expect(audioSpy.playBgm).toHaveBeenCalledWith('night_bus');
+    expect(fixture.nativeElement.querySelector('.replay-sa-btn')).toBeNull();
 
     component.replayWithSameCharacter();
     expect(component.currentId).toBe('intro0');
     expect(component.character.name).toBe('霧島');
+    expect(component.character.hp).toBe(component.character.maxHp);
+    expect(component.character.calm).toBe(component.character.maxCalm);
+    expect(component.flags).toEqual({});
+    expect(component.achievedEndings).toContain('ending_true_final');
     expect(audioSpy.playBgm).toHaveBeenCalledWith('night_city');
+  });
+
+  it('E-4: 伊良湖港桟橋飛び降り成功でHP0になった時のみ踏みとどまり判定（成功でHP1復帰／失敗で致命傷BAD）、失敗時はそのまま海転落BADへ進む', () => {
+    // 1. 桟橋飛び降り成功でHP0 → hp_zero_pier_check → 成功でHP1復帰
+    component.character.hp = 4;
+    component.character.calm = 10;
+    (component as any).navigateTo('ending_bad_jump_check');
+    (component as any).finalizeCheck(component.current!.check!, 10, 45);
+    expect(component.character.hp).toBe(0);
+    expect(component.lastRoll?.nextId).toBe('hp_zero_pier_check');
+
+    (component as any).navigateTo('hp_zero_pier_check');
+    (component as any).finalizeCheck(component.current!.check!, 10, 65);
+    expect(component.character.hp).toBe(1);
+    expect(component.lastRoll?.nextId).toBe('ending_true_final');
+
+    // 2. 踏みとどまり判定失敗 → ending_bad_jump_fatal → BAD ENDバッジ記録
+    component.character.hp = 0;
+    (component as any).navigateTo('hp_zero_pier_check');
+    (component as any).finalizeCheck(component.current!.check!, 95, 65);
+    expect(component.character.hp).toBe(0);
+    expect(component.lastRoll?.nextId).toBe('ending_bad_jump_fatal');
+
+    (component as any).navigateTo('ending_bad_jump_fatal_final');
+    expect(component.achievedEndings).toContain('ending_bad_sink_final');
+
+    // 3. 桟橋飛び降り失敗でHP0 → 踏みとどまり判定なしでそのまま海転落(failNext)へ
+    component.character.hp = 6;
+    (component as any).navigateTo('ending_bad_jump_check');
+    (component as any).finalizeCheck(component.current!.check!, 95, 45);
+    expect(component.character.hp).toBe(0);
+    expect(component.lastRoll?.nextId).toBe('ending_bad_sink_final');
   });
 });

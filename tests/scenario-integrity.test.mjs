@@ -57,8 +57,12 @@ describe('A. シナリオデータ整合性・全分岐到達性', () => {
   it('A-3: topから全パッセージへ到達可能（狂気強制遷移含む）で、非エンディングの行き止まりがない', () => {
     const visited = new Set();
     const queue = [scenario.start];
-    // 冷静さ0によるシステム強制遷移先も到達ルートに含める
-    const systemForcedTargets = ['madness_collapse', 'madness_bad_pier'];
+    // 冷静さ0・桟橋飛び降り成功時の体力0によるシステム強制遷移先も到達ルートに含める
+    const systemForcedTargets = [
+      'madness_collapse',
+      'madness_bad_pier',
+      'hp_zero_pier_check',
+    ];
     for (const id of systemForcedTargets) {
       if (passages[id]) queue.push(id);
     }
@@ -91,6 +95,7 @@ describe('A. シナリオデータ整合性・全分岐到達性', () => {
       ending_destroy_final: 'another',
       ending_bad_jump_survive_final: 'bitter',
       ending_bad_sink_final: 'bad',
+      ending_bad_jump_fatal_final: 'bad',
       ending_flirt_clerk_final: 'normal',
       ending_flirt_man_final: 'normal',
     };
@@ -150,6 +155,27 @@ describe('A. シナリオデータ整合性・全分岐到達性', () => {
     for (const point of ['豊田JCT', '四日市JCT', '土山IC', '草津JCT', '和歌山方面']) {
       assert.ok(boardText.includes(point), `sa_traffic_board missing "${point}"`);
     }
+  });
+
+  it('A-9: 貨物室装置破壊は3回失敗で打ち切りとなり、以降は破壊選択肢が非表示になる', () => {
+    const destroyCheck = passages.cargo_destroy_check;
+    assert.equal(destroyCheck.check?.failEffects?.inc?.cargo_destroy_attempts, 1);
+
+    const failPassage = passages.cargo_destroy_fail;
+    const retryChoice = failPassage.choices.find((c) => c.next === 'cargo_destroy_check');
+    assert.deepEqual(retryChoice?.conditions, { lt: ['cargo_destroy_attempts', 3] });
+    assert.ok(
+      (failPassage.extraTexts || []).some(
+        (e) =>
+          JSON.stringify(e.conditions) === JSON.stringify({ gte: ['cargo_destroy_attempts', 3] }) &&
+          e.text.includes('破壊することはできない')
+      )
+    );
+
+    const insideChoice = passages.bus_inside_hub.choices.find((c) => c.next === 'cargo_destroy_confirm');
+    assert.deepEqual(insideChoice?.conditions, {
+      all: ['checked_cargo', { lt: ['cargo_destroy_attempts', 3] }],
+    });
   });
 });
 
