@@ -1,0 +1,54 @@
+<div class="bus-container">
+
+    <div class="bus-wrapper">
+        <!-- 運転席 -->
+        <div class="driver-seat">運転席</div>
+        
+        <!-- 座席と通路 -->
+        <div class="bus-seats">
+            <div class="seat-row" *ngFor="let row of seats()">
+                <!-- 左列 -->
+                <div class="seat-column">
+                    <button class="seat" [ngClass]="{ reserved: row[0].name, selected: selectedSeat === row[0] }" (click)="selectSeat(row[0])">
+                        <span class="seat-label">{{ row[0].row + 1 }}-A</span>
+                        <span class="seat-name">{{ isLogin ? (row[0].name || '空席') : (row[0].name ? '乗車中' : '空席') }}</span>
+                    </button>
+                </div>
+
+                <!-- 左通路 -->
+                <div class="aisle"></div>
+                
+                <!-- 中央列 -->
+                <div class="seat-column">
+                    <button class="seat" [ngClass]="{ reserved: row[1].name, selected: selectedSeat === row[1] }" (click)="selectSeat(row[1])">
+                        <span class="seat-label">{{ row[1].row + 1 }}-B</span>
+                        <span class="seat-name">{{ isLogin ? (row[1].name || '空席') : (row[1].name ? '乗車中' : '空席') }}</span>
+                    </button>
+                </div>
+  
+                <!-- 右通路 -->
+                <div class="aisle"></div>
+                
+                <!-- 右列 -->
+                <div class="seat-column">
+                    <button class="seat" [ngClass]="{ reserved: row[2].name, selected: selectedSeat === row[2] }" (click)="selectSeat(row[2])">
+                        <span class="seat-label">{{ row[2].row + 1 }}-C</span>
+                        <span class="seat-name">{{ isLogin ? (row[2].name || '空席') : (row[2].name ? '乗車中' : '空席') }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p *ngIf="!isLogin" class="seat-auth-notice">
+      🔒 乗客名の表示・座席登録には乗務員認証が必要です
+    </p>
+</div>
+
+<app-seat-popup
+  *ngIf="selectedSeat !== null && showSeatPopup"
+  [seat]="selectedSeat"
+  [playerName]="playerName"
+  [isEditableSeat]="isExplorerSeat(selectedSeat)"
+  (save)="onSeatSave($event)"
+  (cancel)="onSeatCancel()">
+</app-seat-popup>

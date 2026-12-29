@@ -1,0 +1,94 @@
+<div class="nanki-app">
+  <header class="app-header">
+    <img src="minakichi.png" alt="みなきち" class="app-icon" />
+    <div class="app-header-text">
+      <div class="app-name">南紀交通 公式アプリ</div>
+      <div class="app-route">新宿 ⇔ 和歌山線（完全自動運転便）</div>
+    </div>
+  </header>
+
+  <!-- 現在の運行状況 -->
+  <section class="app-card status-card">
+    <div class="card-title">🚌 ご乗車便のステータス</div>
+    <ng-container *ngIf="seatRegistered; else unregisteredState">
+      <div class="status-main" *ngIf="inSaBreak; else boardingState">
+        <div class="status-badge live">停車中</div>
+        <div class="status-place">浜松サービスエリア</div>
+        <div class="status-grid">
+          <div>
+            <span class="label">現在時刻</span>
+            <strong>{{ currentClockText }}</strong>
+          </div>
+          <div>
+            <span class="label">発車予定</span>
+            <strong>{{ departureClockText }}</strong>
+          </div>
+          <div>
+            <span class="label">和歌山着予定</span>
+            <strong>{{ wakayamaClockText }}</strong>
+          </div>
+        </div>
+        <div class="status-rem" *ngIf="remainingMinutes !== null">
+          発車まで あと <strong>{{ remainingMinutes }}分</strong>
+        </div>
+      </div>
+      <ng-template #boardingState>
+        <div class="status-main">
+          <div class="status-badge">乗車中</div>
+          <div class="status-place">新宿バスターミナル 発</div>
+          <div class="status-sub">和歌山駅 到着予定：{{ wakayamaClockText }}</div>
+        </div>
+      </ng-template>
+      <div class="seat-link-row linked">
+        <span class="dot"></span>
+        <span>座席連携済み（1-C）｜発車リマインダー有効（ギリギリまで行動可）</span>
+      </div>
+    </ng-container>
+
+    <ng-template #unregisteredState>
+      <div class="status-main">
+        <div class="status-badge offline">未登録</div>
+        <div class="status-place">ご乗車便の予約情報が見つかりません</div>
+        <p class="status-unreg-note">
+          窓口発券などWeb予約外でご乗車の場合、システムに乗客情報が登録されていないため、リアルタイム運行状況および発車リマインダー通知はご利用いただけません。
+        </p>
+      </div>
+      <div class="seat-link-row">
+        <span class="dot"></span>
+        <span>乗客情報未登録｜運行通知オフ</span>
+      </div>
+    </ng-template>
+  </section>
+
+  <!-- 標準ダイヤ・区間所要目安 -->
+  <section class="app-card">
+    <div class="card-title">🕒 標準運行ダイヤ・所要目安（通常時）</div>
+    <ul class="guide-list">
+      <li><span>22:45</span><strong>新宿バスターミナル 発</strong></li>
+      <li><span>02:30</span><strong>浜松サービスエリア 着</strong><em>新宿から 約3時間45分</em></li>
+      <li><span>03:00</span><strong>浜松サービスエリア 発</strong><em>充電・休憩 30分</em></li>
+      <li><span>07:00</span><strong>和歌山駅 着</strong><em>浜松SAから 約4時間00分</em></li>
+    </ul>
+    <p class="guide-note">
+      ※通常走行の目安：浜松SA発車後、三重県境（鈴鹿方面）通過まで<strong>約1時間45分</strong>、そこから和歌山駅まで<strong>約2時間15分</strong>です。
+    </p>
+  </section>
+
+  <!-- 運行通知履歴 -->
+  <section class="app-card">
+    <div class="card-title">🔔 運行通知履歴</div>
+    <div class="notif-list">
+      <div
+        class="notif-item"
+        *ngFor="let n of notifications"
+        [ngClass]="'sev-' + (n.severity || 'normal')"
+      >
+        <div class="notif-head">
+          <span class="notif-title">{{ n.title }}</span>
+          <span class="notif-time">{{ n.time }}</span>
+        </div>
+        <div class="notif-body">{{ n.body }}</div>
+      </div>
+    </div>
+  </section>
+</div>

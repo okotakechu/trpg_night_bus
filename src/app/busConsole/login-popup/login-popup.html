@@ -1,0 +1,10 @@
+<div class="login-popup" 
+     *ngIf="message" 
+     [ngClass]="{
+       'error': type === 'error',
+       'ok': type === 'login' || type === 'logout',
+       'info': type === 'info'
+     }">
+  <p>{{ message }}</p>
+  <button (click)="close()">閉じる</button>
+</div>

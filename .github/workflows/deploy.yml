@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run scenario integrity tests
+        run: npm run test:scenario
+
+      - name: Build (production)
+        run: npm run build --if-present -- --configuration production --base-href "/${{ github.event.repository.name }}/"
+
+      - name: Inspect build output
+        run: |
+          echo "Listing dist content for diagnosis"
+          ls -la dist || true
+          ls -la dist/coc-ui-night-bus || true
+          ls -la dist/coc-ui-night-bus/browser || true
+
+      - name: Add 404.html fallback for SPA (safe)
+        run: |
+          if [ -f dist/coc-ui-night-bus/browser/index.html ]; then
+            cp dist/coc-ui-night-bus/browser/index.html dist/coc-ui-night-bus/browser/404.html
+            echo "404.html created in browser/"
+          else
+            echo "ERROR: dist/coc-ui-night-bus/browser/index.html not found"
+            echo "Dumping dist for debugging:"
+            ls -R dist || true
+            exit 1
+          fi
+
+      - name: Deploy to gh-pages (peaceiris)
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/coc-ui-night-bus/browser
+          publish_branch: gh-pages

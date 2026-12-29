@@ -1,0 +1,100 @@
+
+<div class="app-container" [class.embedded]="embedded">
+  <div class="tablet-wrapper">
+    <!-- 車載OSヘッダー -->
+    <div class="header">
+      <div class="header-brand">
+        <span class="status-led" [class.online]="isLogin"></span>
+        <div class="header-titles">
+          <span class="os-kicker">NANKI AUTONOMOUS SYSTEM</span>
+          <h1>バス運行管理システム</h1>
+        </div>
+      </div>
+      <div class="user-actions">
+        <span class="user-badge" [class.authed]="isLogin">
+          {{ isLogin ? '🪪 ' + userName : '🔒 未ログイン' }}
+        </span>
+        @if(isLogin){
+          <button type="button" class="logout-btn" (click)="logout()">ログアウト</button>
+        }
+      </div>
+    </div>
+
+    <div class="parent-container">
+      <div class="overlay" *ngIf="type"></div>
+
+      <nav class="console-nav">
+        <div class="nav-tabs">
+          <button
+            type="button"
+            class="nav-tab"
+            (click)="activeTab = 'timeline'"
+            [class.active]="activeTab === 'timeline'">
+            🕒 運行スケジュール
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            (click)="activeTab = 'route'"
+            [class.active]="activeTab === 'route'">
+            🗺️ 全ルート確認
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            (click)="activeTab = 'seat'"
+            [class.active]="activeTab === 'seat'">
+            💺 座席表
+          </button>
+        </div>
+
+        <!-- 右側：デジタル時計・現在地 -->
+        <div class="telemetry-box">
+          <div class="telemetry-clock">
+            <span class="telemetry-label">現在時刻</span>
+            <span class="clock-digits">{{ nowHour }}:{{ nowMinute }}</span>
+          </div>
+          <div class="telemetry-pos">
+            <span class="pos-dot"></span>
+            <span>{{ currentPosition }}</span>
+          </div>
+        </div>
+      </nav>
+
+      <section class="console-section">
+        @if (activeTab === 'timeline') {
+          <app-timeline [nowHour]="nowHour" [nowMinute]="nowMinute" [isLogin]="isLogin"></app-timeline>
+        }
+        @if (activeTab === 'route') {
+          <app-route [embedded]="embedded"></app-route>
+        }
+        @if (activeTab === 'seat') {
+          <app-seat [isLogin]="isLogin"></app-seat>
+        }
+      </section>
+    </div>
+
+    <app-login-popup
+      [message]="message"
+      [type]="type"
+      (closed)="closePopup()">
+    </app-login-popup>
+  </div>
+
+  <!-- 非接触ICカードリーダー -->
+  <div class="circle-section">
+    <button
+      type="button"
+      class="circle"
+      [class.authed]="isLogin"
+      (click)="login()"
+      title="ICカードリーダーにタッチ"
+    >
+      <span class="reader-ring"></span>
+      <span class="reader-wave"></span>
+      <span class="reader-icon">{{ isLogin ? '✓' : 'IC' }}</span>
+    </button>
+    <span class="reader-label">ICカードリーダー</span>
+    <span class="reader-sub">{{ isLogin ? '認証済' : 'タッチして認証' }}</span>
+  </div>
+</div>

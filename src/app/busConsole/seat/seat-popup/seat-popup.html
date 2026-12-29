@@ -1,0 +1,39 @@
+<div class="popup-overlay" (click)="onCancel()">
+  <div class="seat-popup" (click)="$event.stopPropagation()">
+    <h3>座席 {{ seat.row + 1 }}-{{ colLabels[seat.col] }}</h3>
+
+    <ng-container *ngIf="isEditableSeat; else otherSeat">
+      <p class="seat-status">
+        現在の登録：<strong>{{ isRegistered ? seat.name : '空席' }}</strong>
+      </p>
+
+      <div class="choice-group" *ngIf="!isRegistered">
+        <button type="button" class="btn-primary" (click)="onRegisterSelf()">
+          自分の名前（{{ playerName }}）を登録する
+        </button>
+        <button type="button" class="btn-secondary" (click)="onCancel()">
+          登録しない
+        </button>
+      </div>
+
+      <div class="choice-group" *ngIf="isRegistered">
+        <button type="button" class="btn-danger" (click)="onUnregisterSelf()">
+          登録を取り消す（空席に戻す）
+        </button>
+        <button type="button" class="btn-secondary" (click)="onCancel()">
+          このまま閉じる
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #otherSeat>
+      <p class="seat-status">
+        登録乗客：<strong>{{ seat.name || '空席' }}</strong>
+      </p>
+      <p class="seat-readonly-note">他の乗客の予約情報は変更できません。</p>
+      <div class="choice-group">
+        <button type="button" class="btn-secondary" (click)="onCancel()">閉じる</button>
+      </div>
+    </ng-template>
+  </div>
+</div>

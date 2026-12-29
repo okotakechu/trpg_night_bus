@@ -1,0 +1,61 @@
+<div class="nanki-call">
+  <header class="call-header">
+    <div class="call-avatar-wrap">
+      <img src="minakichi.png" alt="AIみなきち" class="call-avatar" />
+      <span class="call-live-dot"></span>
+    </div>
+    <div class="call-info">
+      <div class="call-title">南紀交通 深夜AIサポート</div>
+      <div class="call-sub">自動音声応答（AIみなきち）｜通話中</div>
+    </div>
+    <button type="button" class="call-end-btn" (click)="onHangUp()" title="通話を終了">
+      切断
+    </button>
+  </header>
+
+  <div class="call-log">
+    <div class="call-msg" *ngFor="let m of messages" [ngClass]="'msg-' + m.sender">
+      <div class="msg-meta" *ngIf="m.sender === 'ai'">
+        <span>🤖 AIみなきち</span>
+        <span class="msg-cost" *ngIf="m.minutesSpent && m.minutesSpent > 0">-{{ m.minutesSpent }}分</span>
+      </div>
+      <div class="msg-bubble">{{ m.text }}</div>
+    </div>
+  </div>
+
+  <div class="call-controls">
+    <div class="call-chips" *ngIf="chips.length > 0">
+      <button
+        type="button"
+        class="call-chip"
+        *ngFor="let chip of chips; trackBy: trackChipById"
+        [class.asked]="chip.asked"
+        [disabled]="isTimeUp"
+        (click)="sendChip(chip)"
+      >
+        <span>{{ chip.label }}</span>
+        <span class="chip-meta" *ngIf="chip.asked">✓</span>
+        <span class="chip-meta" *ngIf="!chip.asked && chip.costMinutes > 0">-{{ chip.costMinutes }}分</span>
+      </button>
+    </div>
+
+    <form class="call-input-form" (ngSubmit)="sendWord()">
+      <div class="call-word-wrap" [class.disabled]="isTimeUp">
+        <span class="q">「</span>
+        <input
+          type="text"
+          name="callWord"
+          maxlength="24"
+          [(ngModel)]="wordInput"
+          [disabled]="isTimeUp"
+          [placeholder]="isTimeUp ? '発車時刻が迫っています' : '伝える単語を入力'"
+          autocomplete="off"
+        />
+        <span class="q">」</span>
+      </div>
+      <button type="submit" class="call-send-btn" [disabled]="isTimeUp || !wordInput.trim()">
+        話す
+      </button>
+    </form>
+  </div>
+</div>

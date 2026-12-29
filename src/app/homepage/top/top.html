@@ -1,0 +1,125 @@
+<!-- Hero -->
+<section class="bus-container bus-hero">
+  <div class="bus-hero__inner">
+    <h1>安全・快適な旅をあなたに</h1>
+    <p>都市と自然を結ぶ南紀交通バス。あなたの街と和歌山をつなぎます。</p>
+  </div>
+  <div class="bus-hero__image">
+    <img src="minakichi.png" alt="みなきち" />
+  </div>
+  <p class="hero-caption">南紀交通のマスコットキャラクター「みなきち」</p>
+</section>
+
+<!-- Reserve CTA -->
+<section class="bus-cta" id="reserve">
+  <div class="bus-container bus-cta__inner">
+    <h2>ご予約はこちらから</h2>
+    <p>オンライン予約は24時間受付中。出発の30分前まで予約可能です。</p>
+    <!-- 予約フォームボタン -->
+    <button class="bus-btn bus-btn--primary" (click)="openLoading()">
+      予約フォームへ
+    </button>
+    <!-- ローディングポップアップ -->
+    <div class="loading-modal" *ngIf="isLoading">
+      <div class="loading-content">
+        <div class="spinner"></div>
+        <p>処理中です…</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Routes -->
+<section class="bus-section" id="routes">
+  <div class="bus-container">
+    <h2>主要路線</h2>
+    <div class="bus-grid-3">
+      <article class="bus-card">
+        <h3>新宿 ⇔ 和歌山</h3>
+        <p>夜行高速バス。快適なシートとWi-Fi完備。</p>
+      </article>
+      <article class="bus-card">
+        <h3>大阪 ⇔ 白浜</h3>
+        <p>観光に便利な特急バス。南紀白浜空港とも連携。</p>
+      </article>
+      <article class="bus-card">
+        <h3>和歌山 ⇔ 那智勝浦</h3>
+        <p>熊野古道・温泉地へのアクセスに最適。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Timetable -->
+<section class="bus-section bus-section--subtle" id="timetable">
+  <div class="bus-container">
+    <h2>時刻表・運賃</h2>
+    <div class="bus-table-wrap">
+      <table class="bus-table">
+        <thead>
+          <tr>
+            <th>路線</th>
+            <th>出発</th>
+            <th>到着</th>
+            <th>運賃</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-route">新宿 → 和歌山</td>
+            <td class="col-time">22:45</td>
+            <td class="col-time">7:00</td>
+            <td class="col-fare">大人 8,500円<br />小人 4,300円</td>
+          </tr>
+          <tr>
+            <td class="col-route">大阪 → 白浜</td>
+            <td class="col-time">9:00</td>
+            <td class="col-time">12:00</td>
+            <td class="col-fare">大人 3,200円<br />小人 1,600円</td>
+          </tr>
+          <tr>
+            <td class="col-route">和歌山 → 那智勝浦</td>
+            <td class="col-time">9:30</td>
+            <td class="col-time">12:00</td>
+            <td class="col-fare">大人 2,500円<br />小人 1,300円</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="bus-section" id="news">
+  <div class="bus-container">
+    <h2>お知らせ</h2>
+    <p class="section-lead">最新のお知らせはこちらからご確認ください。</p>
+
+    <ul class="news-list">
+      <li *ngFor="let news of newsList">
+        <button type="button" class="news-btn" (click)="openNews(news)">
+          <span class="news-date">{{news.date}}</span>
+          <span class="news-title">{{news.title}}</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ニュースモーダル -->
+<section class="news-modal" *ngIf="isNewsOpen" (click)="closeNews()">
+  <div class="news-modal-content" (click)="$event.stopPropagation()">
+    <div class="news-modal-header">
+      <div class="news-modal-meta">
+        <span class="news-modal-date">{{currentNews?.date}}</span>
+        <h3>{{currentNews?.title}}</h3>
+      </div>
+      <button type="button" class="close-btn" (click)="closeNews()" aria-label="閉じる">×</button>
+    </div>
+    <div class="news-modal-body">
+      <markdown [data]="currentNewsContent"></markdown>
+    </div>
+    <div class="news-modal-footer">
+      <button type="button" class="news-close-action" (click)="closeNews()">閉じる</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,62 @@
+name: Sync Content from Google Docs & Sheets
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: '反映先ブランチ（通常は main）'
+        required: false
+        default: 'main'
+  repository_dispatch:
+    types: [sync-content]
+
+jobs:
+  sync-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync & validate content from Google Docs / Sheets
+        env:
+          GOOGLE_DOC_SCENARIO_URL: ${{ secrets.GOOGLE_DOC_SCENARIO_URL }}
+          GOOGLE_SHEET_NPC_URL: ${{ secrets.GOOGLE_SHEET_NPC_URL }}
+        run: npm run content:sync
+
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet content/ public/scenario/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No content changes detected."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status -s content/ public/scenario/
+          fi
+
+      - name: Install dependencies & verify production build
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npx tsc -p tsconfig.app.json --noEmit
+          npm run build -- --configuration production
+
+      - name: Commit & push updated content
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/scenario-script.md content/npc-dialogues.csv public/scenario/scenario.json public/scenario/npc-topics.json
+          git commit -m "chore(content): sync scenario and NPC dialogues from Google Docs/Sheets"
+          git push

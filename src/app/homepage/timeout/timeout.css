@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.timeout-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f1f5f9;
+  text-align: center;
+  padding: 20px 14px;
+  min-height: 440px;
+  box-sizing: border-box;
+}
+
+.timeout-container {
+  background: #ffffff;
+  padding: 24px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-width: 440px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 画像 */
+.timeout-image {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  color: #2563eb;
+  line-height: 1.35;
+}
+
+p {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.7;
+  margin: 0 0 20px;
+  word-break: break-word;
+}
+
+.timeout-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 7px;
+  border: 1px solid #1d4ed8;
+  background-color: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn:hover {
+  background-color: #1d4ed8;
+}
+
+.btn--retry {
+  background-color: #10b981;
+  border-color: #059669;
+}
+
+.btn--retry:hover {
+  background-color: #059669;
+}

@@ -1,0 +1,885 @@
+<div
+  class="scenario-player"
+  [class.fx-loop-glitch]="activeScreenEffect === 'loop-glitch'"
+  [class.fx-tunnel-warp]="activeScreenEffect === 'tunnel-warp'"
+  [class.fx-shock]="activeScreenEffect === 'shock'"
+  [class.fx-shake]="activeScreenEffect === 'shake'"
+  [class.fx-sleep-closing]="sleepPhase === 'closing'"
+  [class.fx-sleep-opening]="sleepPhase === 'opening'"
+>
+  <!-- 全画面背景レイヤー（クロスフェード対応） -->
+  <div class="bg-stage" *ngIf="displayedBackground || currentBackground">
+    <img
+      class="bg-layer bg-prev"
+      *ngIf="previousBackground && bgFading"
+      [src]="previousBackground"
+      alt=""
+    />
+    <img
+      class="bg-layer bg-current"
+      [class.bg-fade-in]="bgFading"
+      [src]="displayedBackground || currentBackground"
+      alt="background"
+    />
+  </div>
+  <div class="bg-vignette"></div>
+  <div
+    class="calm-vignette"
+    *ngIf="scenario && current && !showCharacterSetup && !isTopScreen && (calmStatus.level === 'panic' || calmStatus.level === 'breakdown')"
+    [class.breakdown]="calmStatus.level === 'breakdown'"
+  ></div>
+
+  <!-- 透過キャラクター立ち絵レイヤー -->
+  <div
+    class="char-stage"
+    [class.in-chat]="!!current?.chat"
+    *ngIf="currentCharacterImage && !showCharacterSetup && !isTopScreen"
+  >
+    <img
+      class="char-portrait"
+      [src]="currentCharacterImage"
+      [alt]="current?.characterAlt || current?.chat?.npcName || 'character'"
+    />
+  </div>
+
+  <!-- 上部フローティングHUD（本編中のみ表示） -->
+  <div class="top-hud" *ngIf="scenario && current && !showCharacterSetup && !isTopScreen">
+    <div class="top-hud-main">
+      <div class="hud-left">
+        <div class="hud-vitals">
+          <span class="hud-pill name-pill" *ngIf="character.name && character.name !== 'あなた'">👤 {{ character.name }}</span>
+          <button
+            type="button"
+            class="hud-pill clickable-pill"
+            [class.danger]="character.hp <= 3"
+            (click)="openRulesModal()"
+            title="クリックして体力・冷静さなどのルールを確認"
+          >
+            ❤️ 体力 {{ character.hp }}/{{ character.maxHp }}
+          </button>
+          <button
+            type="button"
+            class="hud-pill clickable-pill"
+            [class.warn]="calmStatus.level === 'shaken'"
+            [class.danger]="calmStatus.level === 'panic' || calmStatus.level === 'breakdown'"
+            (click)="openRulesModal()"
+            [title]="(calmStatus.dicePenalty < 0 ? '判定 ' + calmStatus.dicePenalty + '%' + (calmStatus.consoleSaveMinutes > 3 ? ' / コンソール保存 ' + calmStatus.consoleSaveMinutes + '分' : '') + ' — ' : '') + 'クリックしてルールを確認'"
+          >
+            🧠 冷静さ {{ character.calm }}/{{ character.maxCalm }}<strong *ngIf="calmStatus.label"> {{ calmStatus.label }}</strong>
+          </button>
+          <span class="hud-pill loop" *ngIf="(flags['loop_count'] || 0) >= 2 && flags['loop_realized']">
+            🔁 浜松SA {{ flags['loop_count'] }}回目
+          </span>
+          <button type="button" class="rp-toggle-btn" (click)="toggleRpDrawer()">
+            🎭 RPメモ<span *ngIf="rpNotes.length > 0"> ({{ rpNotes.length }})</span>
+          </button>
+          <button
+            type="button"
+            class="rp-toggle-btn log-hud-btn"
+            (click)="toggleLogDrawer()"
+            title="これまでの本文・会話・判定のバックログを振り返る"
+          >
+            📜 ログ<span *ngIf="playLog.length > 0"> ({{ playLog.length }})</span>
+          </button>
+          <button
+            type="button"
+            class="rp-toggle-btn phone-hud-btn"
+            *ngIf="currentId !== 'intro0' && currentId !== 'how_to_play'"
+            (click)="openPhone('home')"
+            title="スマホ（南紀交通ホームページ／アプリ）を開く"
+          >
+            📱 スマホ
+          </button>
+          <button
+            type="button"
+            class="rp-toggle-btn rules-hud-btn"
+            (click)="toggleRulesModal()"
+            title="体力・冷静さ・判定ルールを確認"
+          >
+            📖 ルール
+          </button>
+          <button
+            type="button"
+            class="rp-toggle-btn audio-hud-btn"
+            [class.muted]="audio.muted"
+            (click)="toggleAudioPopover()"
+            title="BGM・効果音（SE）の音量設定"
+          >
+            {{ audio.muted ? '🔇 消音中' : '🔊 音量' }}
+          </button>
+        </div>
+        <div class="hud-subrow">
+          <div class="hud-stats">
+            <span *ngFor="let key of statKeys">{{ statLabels[key] }} {{ character.stats[key] }}%</span>
+          </div>
+          <div class="hud-badges" *ngIf="flags['has_id_card'] || flags['installed_app']">
+            <span class="badge item" *ngIf="flags['has_id_card']">🪪 社員証</span>
+            <button
+              type="button"
+              class="badge app badge-btn"
+              *ngIf="flags['installed_app']"
+              (click)="openPhone('app')"
+              title="南紀交通アプリを開く"
+            >
+              📱 南紀交通アプリ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 浜松SA 休憩残り時間パネル -->
+      <div class="break-timer-panel" *ngIf="remainingBreakMinutes !== null" [ngClass]="'urgency-' + breakUrgency">
+        <div class="break-timer-top">
+          <span class="break-timer-label">⏱️ 発車まで</span>
+          <span class="break-timer-value">あと <strong>{{ remainingBreakMinutes }}</strong> 分</span>
+        </div>
+        <div class="break-timer-bar">
+          <div class="break-timer-fill" [style.width.%]="breakProgressPercent"></div>
+        </div>
+        <div class="break-timer-meta">
+          <span>現在 {{ currentSaClockText }} ／ 発車 {{ departureClockText }}</span>
+          <span class="break-timer-alert" *ngIf="breakUrgency === 'critical'">まもなく発車！</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- タイトル画面・設定画面用のフローティング音量ボタン -->
+  <button
+    type="button"
+    class="floating-audio-btn"
+    *ngIf="scenario && (isTopScreen || showCharacterSetup)"
+    [class.muted]="audio.muted"
+    (click)="toggleAudioPopover()"
+    title="BGM・効果音（SE）の音量設定"
+  >
+    {{ audio.muted ? '🔇 消音中' : '🔊 音量' }}
+  </button>
+
+  <!-- BGM / SE 音量コントロールポップオーバー -->
+  <div class="audio-popover" *ngIf="showAudioPopover" (click)="$event.stopPropagation()">
+    <div class="audio-popover-head">
+      <span>🎵 サウンド設定</span>
+      <button type="button" class="audio-close-btn" (click)="showAudioPopover = false">✕</button>
+    </div>
+    <label class="audio-slider-row">
+      <span>BGM</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        [value]="audio.bgmVolume * 100"
+        (input)="onBgmVolumeChange($event)"
+      />
+      <span class="audio-pct">{{ (audio.bgmVolume * 100) | number:'1.0-0' }}%</span>
+    </label>
+    <label class="audio-slider-row">
+      <span>効果音</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        [value]="audio.seVolume * 100"
+        (input)="onSeVolumeChange($event)"
+      />
+      <span class="audio-pct">{{ (audio.seVolume * 100) | number:'1.0-0' }}%</span>
+    </label>
+    <div class="audio-popover-actions">
+      <button type="button" class="audio-action-btn" (click)="toggleMute()">
+        {{ audio.muted ? '🔊 ミュート解除' : '🔇 すべてミュート' }}
+      </button>
+      <button type="button" class="audio-action-btn secondary" (click)="testSeSound()">
+        🔔 テスト音
+      </button>
+    </div>
+  </div>
+
+  <!-- シンプルなグリッチ暗転レイヤー（文字・時刻なし） -->
+  <div class="glitch-flash-overlay" *ngIf="activeScreenEffect === 'loop-glitch'"></div>
+
+  <!-- 眠りにつく／目覚める まぶた暗転レイヤー -->
+  <div
+    class="sleep-overlay"
+    *ngIf="sleepPhase"
+    [class.closing]="sleepPhase === 'closing'"
+    [class.opening]="sleepPhase === 'opening'"
+  >
+    <div class="sleep-eyelid eyelid-top"></div>
+    <div class="sleep-eyelid eyelid-bottom"></div>
+    <div class="sleep-blackout"></div>
+  </div>
+
+  <!-- ローディング／エラー -->
+  <div *ngIf="loadError" class="adv-box">{{ loadError }}</div>
+  <div *ngIf="!scenario && !loadError" class="adv-box">Loading scenario...</div>
+
+  <!-- 主人公設定画面（中央配置） -->
+  <div *ngIf="scenario && showCharacterSetup" class="setup-sheet">
+    <div class="header">
+      <h2>主人公を作成する（ロールプレイ設定）</h2>
+    </div>
+    <p class="setup-lead">
+      あなたは今夜、どうしても明日の朝8時までに和歌山へ向かわなければなりません。人物像を思い描きながら設定してみてください。
+    </p>
+
+    <div class="rp-profile-fields">
+      <label class="rp-field">
+        <span class="rp-field-label">主人公の名前（任意）</span>
+        <input
+          type="text"
+          name="charName"
+          maxlength="20"
+          [(ngModel)]="draftCharacter.name"
+          placeholder="例：高橋 蓮（空欄なら「あなた」）"
+        />
+      </label>
+
+      <label class="rp-field">
+        <span class="rp-field-label">朝8時までに和歌山駅へ向かう理由（自由記述）</span>
+        <input
+          type="text"
+          name="charReason"
+          maxlength="60"
+          [(ngModel)]="draftCharacter.reason"
+          placeholder="例：大切な商談に間に合わせたい／急病の家族の元へ駆けつけたい"
+        />
+      </label>
+
+      <label class="rp-field">
+        <span class="rp-field-label">性格・ロールプレイ指針（任意）</span>
+        <input
+          type="text"
+          name="charPersonality"
+          maxlength="60"
+          [(ngModel)]="draftCharacter.personality"
+          placeholder="例：慎重だが困っている人は放っておけない／好奇心旺盛"
+        />
+      </label>
+    </div>
+
+    <div class="preset-list">
+      <button
+        type="button"
+        class="preset-card"
+        *ngFor="let preset of presets"
+        [class.selected]="draftCharacter.presetId === preset.id"
+        (click)="selectPreset(preset.id)"
+      >
+        <div class="preset-title">{{ preset.label }}</div>
+        <div class="preset-desc">{{ preset.description }}</div>
+      </button>
+    </div>
+
+    <div class="stat-editor">
+      <div class="stat-editor-head">
+        <span>能力値（成功率 %）</span>
+        <button type="button" class="small-btn" (click)="randomizeDraftStats()">🎲 ランダム振り直し</button>
+      </div>
+      <div class="stat-row" *ngFor="let key of statKeys">
+        <span class="stat-name">{{ statLabels[key] }}</span>
+        <div class="stat-stepper">
+          <button type="button" class="step-btn" (click)="adjustDraftStat(key, -5)">-5</button>
+          <span class="stat-val">{{ draftCharacter.stats[key] }}%</span>
+          <button type="button" class="step-btn" (click)="adjustDraftStat(key, 5)">+5</button>
+        </div>
+      </div>
+      <div class="vital-summary">
+        体力 {{ draftCharacter.maxHp }} ／ 冷静さ {{ draftCharacter.maxCalm }}
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" (click)="cancelCharacterSetup()">← タイトルに戻る</button>
+      <button type="button" class="primary-btn" (click)="confirmCharacterAndStart()">この主人公ではじめる →</button>
+    </div>
+  </div>
+
+  <!-- タイトル画面ヒーローロゴ（トップ画面のみ） -->
+  <header class="title-hero" *ngIf="scenario && current && isTopScreen && !showCharacterSetup">
+    <div class="title-led-board">
+      <span class="led-dot"></span>
+      <span class="led-route">SHINJUKU 22:45</span>
+      <span class="led-arrow">▶</span>
+      <span class="led-dest">WAKAYAMA 07:00</span>
+    </div>
+    <p class="title-kicker">完全自動運転・深夜高速バスミステリー</p>
+    <h1 class="title-main">
+      <span class="title-main-sub">高速バス</span>
+      <span class="title-main-strong">22:45発 和歌山行き</span>
+    </h1>
+    <div class="title-tags">
+      <span>1人用ロールプレイ・ゲームブック</span>
+      <span>Web完結</span>
+      <span>プレイ目安 20〜40分</span>
+    </div>
+    <!-- 到達エンディング記録（1つ以上到達後にネタバレなし表示） -->
+    <div class="ending-badges-bar title-badges" *ngIf="hasAnyAchievedEnding">
+      <span class="ending-badges-label">🏆 到達エンディング {{ mainAchievedCount }}/5</span>
+      <div class="ending-badges-list">
+        <span
+          class="ending-badge-pill"
+          *ngFor="let b of mainEndingBadges"
+          [class.unlocked]="b.unlocked"
+          [ngClass]="b.unlocked ? 'cat-' + b.category : ''"
+        >
+          {{ b.unlocked ? b.icon + ' ' + b.label + ' ✓' : '🔒 ???' }}
+        </span>
+        <span
+          class="ending-badge-pill unlocked cat-secret"
+          *ngFor="let s of unlockedSecretEndingBadges"
+        >
+          {{ s.icon }} {{ s.label }} ✓
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 画面下部メッセージ＆選択肢ウィンドウ -->
+  <div
+    *ngIf="scenario && current && !showCharacterSetup"
+    class="adv-box"
+    [class.title-box]="isTopScreen"
+    [class.ending-box]="current.endingType"
+    [class.chat-box]="current.chat"
+  >
+    <!-- エンディングバナー -->
+    <div *ngIf="current.endingType" class="ending-banner" [ngClass]="'ending-' + current.endingType">
+      {{ endingLabel }}
+    </div>
+
+    <div class="header" *ngIf="!isTopScreen">
+      <h2>{{ current.title }}</h2>
+      <button
+        type="button"
+        class="chat-exit-btn"
+        *ngIf="current.chat as chat"
+        [hidden]="!!chatForcedEndNext"
+        (click)="exitChat()"
+      >
+        {{ chat.returnLabel || '会話を終える' }}
+      </button>
+    </div>
+
+    <!-- TRPG自由会話チャットUI -->
+    <div class="npc-chat" *ngIf="current.chat as chat">
+      <div class="chat-log">
+        <div
+          class="chat-msg"
+          *ngFor="let m of chatMessages"
+          [ngClass]="'chat-msg-' + m.sender"
+        >
+          <div class="chat-speaker" *ngIf="m.sender === 'npc'">
+            {{ chat.npcName }}
+            <span class="chat-cost" *ngIf="m.minutesSpent && m.minutesSpent > 0">-{{ m.minutesSpent }}分</span>
+          </div>
+          <div class="chat-bubble">
+            <markdown [data]="m.text"></markdown>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手がかり・話題チップ -->
+      <div class="chat-chips" *ngIf="chatChips.length > 0 && !isChatEnded">
+        <button
+          type="button"
+          class="chat-chip"
+          *ngFor="let chip of chatChips; trackBy: trackChipById"
+          [class.clue]="chip.isClue"
+          [class.asked]="chip.asked"
+          [disabled]="isChatLocked"
+          (click)="sendChatChip(chip)"
+        >
+          <span>{{ chip.label }}</span>
+          <span class="chip-meta" *ngIf="chip.asked">✓</span>
+          <span class="chip-meta" *ngIf="!chip.asked && chip.costMinutes > 0">-{{ chip.costMinutes }}分</span>
+        </button>
+      </div>
+
+      <!-- 自由入力フォーム（単語・ひとことを話す） -->
+      <form class="chat-input-form" *ngIf="!isChatEnded" (ngSubmit)="sendChatWord()">
+        <div class="word-input-wrap" [class.disabled]="isChatLocked">
+          <span class="word-quote">「</span>
+          <input
+            type="text"
+            name="chatInput"
+            maxlength="24"
+            [(ngModel)]="chatInput"
+            [disabled]="isChatLocked"
+            [placeholder]="isChatTimeUp ? '発車時刻です' : '気になる単語・ひとことを入力'"
+            autocomplete="off"
+          />
+          <span class="word-quote">」</span>
+        </div>
+        <button type="submit" class="primary-btn" [disabled]="isChatLocked || !chatInput.trim()">
+          話す
+        </button>
+      </form>
+
+      <!-- 会話上限・強制終了時の移動ボタン -->
+      <button
+        type="button"
+        class="primary-btn"
+        style="width: 100%; margin-top: 4px;"
+        *ngIf="isChatEnded"
+        (click)="exitChat()"
+      >
+        {{ chatForcedEndLabel || chat.returnLabel || '会話を終える' }} →
+      </button>
+    </div>
+
+    <div class="adv-text" *ngIf="!current.chat">
+      <markdown *ngIf="renderedText" [data]="renderedText"></markdown>
+    </div>
+
+    <!-- ロールプレイの問いかけ -->
+    <div class="rp-prompt" *ngIf="renderedRpPrompt && !current.chat">
+      <span class="rp-prompt-icon">🎭</span>
+      <span>{{ renderedRpPrompt }}</span>
+    </div>
+
+    <!-- Web完結ダイス判定ボックス -->
+    <div class="dice-box" *ngIf="current.check as check">
+      <div class="dice-info">
+        <span class="dice-label">🎲 {{ check.label }}</span>
+        <span class="dice-target">
+          {{ getCheckStatName(check) }}：目標値 <strong>{{ getCheckTarget(check) }}%</strong> 以下で成功
+        </span>
+        <span class="dice-penalty" *ngIf="calmStatus.dicePenalty < 0 && check.stat !== 'calm'">
+          ※冷静さ低下［{{ calmStatus.label }}］により判定 {{ calmStatus.dicePenalty }}%
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="dice-roll-btn"
+        *ngIf="!lastRoll && !isRollingDice"
+        (click)="performCheck(check)"
+      >
+        🎲 ダイスを振る（1〜100）
+      </button>
+
+      <div class="dice-rolling" *ngIf="isRollingDice" aria-live="polite">
+        <span class="dice-spin-icon" aria-hidden="true">🎲</span>
+        <span class="dice-rolling-label">判定中…</span>
+        <span class="dice-rolling-number">{{ rollingDiceDisplay }}</span>
+        <span class="dice-rolling-target">/ {{ rollingDiceTarget }}</span>
+      </div>
+
+      <div class="dice-result" *ngIf="lastRoll" [class.success]="lastRoll.success" [class.fail]="!lastRoll.success">
+        <div class="dice-score">
+          出目：<strong class="dice-final-number">{{ lastRoll.roll }}</strong> / {{ lastRoll.target }}
+          <span class="dice-verdict">{{ lastRoll.success ? '成功！' : '失敗…' }}</span>
+        </div>
+        <div class="dice-note" *ngIf="lastRoll.note">{{ lastRoll.note }}</div>
+        <button type="button" class="primary-btn" (click)="proceedAfterRoll()">結果へ進む →</button>
+      </div>
+    </div>
+
+    <!-- 通常選択肢 -->
+    <div class="choices" *ngIf="!current.check && !current.chat && visibleChoices.length > 0">
+      <button
+        type="button"
+        *ngFor="let c of visibleChoices"
+        [disabled]="isChoiceTimeShort(c)"
+        [class.time-short]="isChoiceTimeShort(c)"
+        [title]="getChoiceDisabledReason(c) || ''"
+        (click)="chooseChoice(c)"
+      >
+        <span class="kbd" *ngIf="getChoiceShortcutNumber(c) as num">{{ num }}</span>
+        <span class="kbd kbd-locked" *ngIf="isChoiceTimeShort(c)" aria-hidden="true">⏱</span>
+        <span class="choice-text">{{ formatChoiceText(c.text) }}</span>
+        <span class="time-short-badge" *ngIf="isChoiceTimeShort(c)">時間不足</span>
+        <span *ngIf="!isChoiceTimeShort(c) && c.modal === 'nanki-home'" class="modal-icon">🌐</span>
+        <span *ngIf="!isChoiceTimeShort(c) && c.modal === 'nanki-call'" class="modal-icon">📞</span>
+        <span *ngIf="!isChoiceTimeShort(c) && c.modal === 'bus-console'" class="modal-icon">🖥️</span>
+        <span *ngIf="!isChoiceTimeShort(c) && c.url && !c.modal" class="ext">↗</span>
+      </button>
+    </div>
+
+    <!-- エンディング時の旅の記録（RPメモ振り返り） -->
+    <div class="rp-recap" *ngIf="current.endingType && rpNotes.length > 0">
+      <div class="rp-recap-title">📖 {{ character.name }}の旅の記録（RPメモ）</div>
+      <ul>
+        <li *ngFor="let note of rpNotes">
+          <span class="rp-recap-scene">[{{ note.scene }}]</span> {{ note.text }}
+        </li>
+      </ul>
+    </div>
+
+    <!-- ネタバレなし結果シェア -->
+    <div class="share-panel" *ngIf="current.endingType">
+      <div class="share-panel-head">
+        <span class="share-panel-title">📣 ネタバレなしで結果をシェア</span>
+        <span class="share-safe-badge">真相・展開なし</span>
+      </div>
+      <pre class="share-preview">{{ spoilerFreeShareText }}</pre>
+      <div class="share-options" *ngIf="hasCustomCharacterName || hasCustomReason">
+        <label class="share-option" *ngIf="hasCustomCharacterName">
+          <input type="checkbox" [(ngModel)]="includeCharacterNameInShare" />
+          <span>主人公名（{{ character.name }}）を含める</span>
+        </label>
+        <label class="share-option" *ngIf="hasCustomReason">
+          <input type="checkbox" [(ngModel)]="includeReasonInShare" />
+          <span>向かう理由を含める</span>
+        </label>
+      </div>
+      <div class="share-buttons">
+        <button type="button" class="share-btn share-x" (click)="shareToX()">𝕏 Xでシェア</button>
+        <button type="button" class="share-btn share-copy" [class.copied]="shareCopied" (click)="copyShareResult()">
+          {{ shareCopied ? '✓ コピーしました！' : '📋 結果をコピー' }}
+        </button>
+        <button type="button" class="share-btn share-native" *ngIf="canNativeShare" (click)="nativeShareResult()">
+          📤 他のアプリで共有
+        </button>
+      </div>
+    </div>
+
+    <!-- 到達エンディング記録 -->
+    <div class="ending-badges-bar" *ngIf="current.endingType && hasAnyAchievedEnding">
+      <span class="ending-badges-label">🏆 到達エンディング {{ mainAchievedCount }}/5</span>
+      <div class="ending-badges-list">
+        <span
+          class="ending-badge-pill"
+          *ngFor="let b of mainEndingBadges"
+          [class.unlocked]="b.unlocked"
+          [ngClass]="b.unlocked ? 'cat-' + b.category : ''"
+        >
+          {{ b.unlocked ? b.icon + ' ' + b.label + ' ✓' : '🔒 ???' }}
+        </span>
+        <span
+          class="ending-badge-pill unlocked cat-secret"
+          *ngFor="let s of unlockedSecretEndingBadges"
+        >
+          {{ s.icon }} {{ s.label }} ✓
+        </span>
+      </div>
+    </div>
+
+    <!-- エンディング後のリプレイ導線 -->
+    <div class="ending-actions" *ngIf="current.endingType">
+      <button type="button" class="primary-btn" (click)="replayWithSameCharacter()">
+        🔁 同じ主人公で最初から再挑戦
+      </button>
+      <button type="button" class="replay-sa-btn" (click)="replayFromHamamatsuSa()">
+        🧭 同じ主人公で浜松SA到着からやり直す
+      </button>
+      <button type="button" class="replay-title-btn" (click)="reset()">
+        タイトルに戻る（主人公を作り直す）
+      </button>
+    </div>
+
+    <!-- エンディング画面フッター：クレジット・ライセンス導線 -->
+    <div class="license-link-row" *ngIf="current.endingType">
+      <button type="button" class="license-link-btn" (click)="openLicenseModal()">
+        📄 クレジット・ライセンス表記を見る
+      </button>
+    </div>
+
+    <!-- タイトル画面フッター注記 ＆ ライセンス導線 -->
+    <div class="title-footer-row" *ngIf="isTopScreen">
+      <p class="title-disclaimer">
+        ※ 本作はフィクションです。実在の人物・団体・交通機関とは一切関係ありません。
+      </p>
+      <button type="button" class="license-link-btn" (click)="openLicenseModal()">
+        📄 クレジット・ライセンス
+      </button>
+    </div>
+  </div>
+
+  <!-- 🎭 RPメモ＆プロフィールパネル -->
+  <div class="rp-drawer-backdrop" *ngIf="showRpDrawer" (click)="toggleRpDrawer()">
+    <div class="rp-drawer" (click)="$event.stopPropagation()">
+      <div class="rp-drawer-header">
+        <h3>🎭 ロールプレイ・メモ</h3>
+        <button type="button" class="small-btn" (click)="toggleRpDrawer()">✕ 閉じる</button>
+      </div>
+      <div class="rp-profile-summary">
+        <div><strong>主人公：</strong>{{ character.name }}</div>
+        <div><strong>和歌山へ向かう理由：</strong>{{ character.reason || 'どうしても外せない用事' }}</div>
+        <div *ngIf="character.personality"><strong>性格・指針：</strong>{{ character.personality }}</div>
+      </div>
+      <div class="rp-notes-list">
+        <div class="rp-notes-empty" *ngIf="rpNotes.length === 0">
+          このときの気持ちや独白、気になった推理を自由に書き留められます（エンディングで振り返れます）。
+        </div>
+        <div class="rp-note-item" *ngFor="let note of rpNotes">
+          <div class="rp-note-scene">{{ note.scene }}</div>
+          <div class="rp-note-text">{{ note.text }}</div>
+        </div>
+      </div>
+      <form class="rp-note-form" (ngSubmit)="addRpNote()">
+        <input
+          type="text"
+          name="rpNoteDraft"
+          maxlength="120"
+          [(ngModel)]="rpNoteDraft"
+          placeholder="今の心の声や推理をひとこと記録…"
+          autocomplete="off"
+        />
+        <button type="submit" class="primary-btn" [disabled]="!rpNoteDraft.trim()">記録</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 重要アイテム／アプリ入手ポップアップ -->
+  <div
+    class="item-popup-backdrop"
+    *ngIf="activeItemPopup as pop"
+    (click)="closeItemPopup()"
+  >
+    <div
+      class="item-popup-card"
+      [ngClass]="'accent-' + pop.accent"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="item-popup-badge">{{ pop.badge }}</div>
+      <div class="item-popup-icon">{{ pop.icon }}</div>
+      <h3 class="item-popup-title">{{ pop.title }}</h3>
+      <p class="item-popup-sub">{{ pop.subtitle }}</p>
+      <p class="item-popup-desc">{{ pop.description }}</p>
+      <button type="button" class="primary-btn item-popup-btn" (click)="closeItemPopup()">
+        確認
+      </button>
+    </div>
+  </div>
+
+  <!-- 📜 バックログ（読み返し）ドロワー -->
+  <div class="rp-drawer-backdrop" *ngIf="showLogDrawer" (click)="toggleLogDrawer()">
+    <div class="rp-drawer log-drawer" (click)="$event.stopPropagation()">
+      <div class="rp-drawer-header">
+        <h3>📜 バックログ（読み返し）</h3>
+        <button type="button" class="small-btn" (click)="toggleLogDrawer()">✕ 閉じる</button>
+      </div>
+
+      <div class="log-controls">
+        <div class="log-tabs">
+          <button type="button" [class.active]="logFilter === 'all'" (click)="logFilter = 'all'">
+            すべて
+          </button>
+          <button type="button" [class.active]="logFilter === 'scene'" (click)="logFilter = 'scene'">
+            本文・出来事
+          </button>
+          <button type="button" [class.active]="logFilter === 'chat'" (click)="logFilter = 'chat'">
+            会話のみ
+          </button>
+        </div>
+        <input
+          type="search"
+          class="log-search-input"
+          [(ngModel)]="logSearch"
+          placeholder="キーワードでログを検索（例：3時、予約、バス…）"
+        />
+      </div>
+
+      <div class="play-log-list">
+        <div class="rp-notes-empty" *ngIf="filteredPlayLog.length === 0">
+          {{ playLog.length === 0 ? 'まだ記録がありません。物語を進めると自動で記録されます。' : '該当するログが見つかりませんでした。' }}
+        </div>
+        <div
+          class="play-log-item"
+          *ngFor="let entry of filteredPlayLog"
+          [ngClass]="'log-' + entry.kind"
+        >
+          <div class="play-log-meta">
+            <span class="play-log-tag" *ngIf="entry.kind === 'scene'">{{ entry.sceneTitle || '場面' }}</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'choice'">▶ 選択</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'dice'">🎲 判定</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'chat-player'">💬 {{ entry.speaker || 'あなた' }}</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'chat-npc'">💬 {{ entry.speaker }}</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'chat-system'">ℹ️ 状況</span>
+            <span class="play-log-tag" *ngIf="entry.kind === 'item'">✨ 入手</span>
+            <span class="play-log-sub" *ngIf="entry.meta">{{ entry.meta }}</span>
+          </div>
+          <div class="play-log-body">
+            <markdown [data]="entry.text"></markdown>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📄 クレジット・ライセンス表記モーダル -->
+  <div class="rules-modal-backdrop" *ngIf="showLicenseModal" (click)="closeLicenseModal()">
+    <div class="rules-modal-card license-modal-card" (click)="$event.stopPropagation()">
+      <div class="rules-modal-head">
+        <h3>📄 クレジット・ライセンス表記</h3>
+        <button type="button" class="rules-close-btn" (click)="closeLicenseModal()">✕ 閉じる</button>
+      </div>
+      <div class="rules-modal-body license-body">
+        <markdown *ngIf="licenseMarkdown" [data]="licenseMarkdown"></markdown>
+        <p *ngIf="!licenseMarkdown" class="rule-desc">読み込み中…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- プレイ中ルール確認モーダル -->
+  <div class="rules-modal-backdrop" *ngIf="showRulesModal" (click)="closeRulesModal()">
+    <div class="rules-modal-card" (click)="$event.stopPropagation()">
+      <div class="rules-modal-head">
+        <h3>📖 ゲームの基本ルール</h3>
+        <button type="button" class="rules-close-btn" (click)="closeRulesModal()">✕ 閉じる</button>
+      </div>
+
+      <div class="rules-modal-body">
+        <section class="rule-section">
+          <h4>🧠 冷静さ（現在：{{ character.calm }}/{{ character.maxCalm }}<span *ngIf="calmStatus.label">・{{ calmStatus.label }}</span>）</h4>
+          <p class="rule-desc">
+            恐怖や異常事態に直面すると減少します。低下すると判定にペナルティがかかり、<strong>0 になると「狂気」に呑まれて行動不能（BAD END）</strong>になります。
+          </p>
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>残り冷静さ</th>
+                <th>状態</th>
+                <th>影響</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [class.current-tier]="calmStatus.level === 'normal'">
+                <td>7 以上</td>
+                <td>平常</td>
+                <td>ペナルティなし</td>
+              </tr>
+              <tr [class.current-tier]="calmStatus.level === 'shaken'">
+                <td>4 〜 6</td>
+                <td><span class="tier-tag warn">動揺</span></td>
+                <td>能力値判定 <strong>-10%</strong>（休憩中に深呼吸で回復可能）</td>
+              </tr>
+              <tr [class.current-tier]="calmStatus.level === 'panic'">
+                <td>1 〜 3</td>
+                <td><span class="tier-tag danger">焦燥</span></td>
+                <td>能力値判定 <strong>-20%</strong> ／ 機器の保存に余計な時間（5分）</td>
+              </tr>
+              <tr [class.current-tier]="calmStatus.level === 'breakdown'">
+                <td>0</td>
+                <td><span class="tier-tag fatal">狂気</span></td>
+                <td>行動不能となり、自動的に <strong>BAD END</strong> へ直行</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="rule-section">
+          <h4>❤️ 体力（現在：{{ character.hp }}/{{ character.maxHp }}）</h4>
+          <p class="rule-desc">
+            衝撃や無理な行動による負傷で減少します。体力が少なくなると（3以下で警告表示）、大きな危険に晒された際の生還が厳しくなります。
+          </p>
+        </section>
+
+        <section class="rule-section">
+          <h4>🎲 ダイス判定（1〜100）</h4>
+          <p class="rule-desc">
+            目標値（%）以下の出目で成功です。状況や冷静さに応じて目標値が補正されます。
+          </p>
+          <ul class="rule-list">
+            <li><strong>観察力</strong>（{{ character.stats.observation }}%）：周囲の変化に気づく・物を探す</li>
+            <li><strong>知識</strong>（{{ character.stats.knowledge }}%）：仕組みや情報を読み解く・外国語対応</li>
+            <li><strong>精神力</strong>（{{ character.stats.willpower }}%）：混乱や眠気・恐怖に踏みとどまる</li>
+            <li><strong>身体能力</strong>（{{ character.stats.athletics }}%）：衝撃をかわす・力仕事・とっさの動き</li>
+          </ul>
+        </section>
+
+        <section class="rule-section">
+          <h4>⏱️ 時間経過と操作</h4>
+          <p class="rule-desc">
+            休憩中の移動・探索・会話（1回につき1分）・機器の保存には時間がかかります。発車時刻に間に合うよう行動を選びましょう。
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 背景をそのまま活かした画面内デバイスオーバーレイ -->
+  <div
+    class="device-backdrop"
+    *ngIf="activeModal"
+    (click)="closeModal()"
+  >
+    <!-- スマホ端末フレーム（南紀交通ホームページ） -->
+    <div
+      class="phone-device"
+      *ngIf="activeModal === 'nanki-home'"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="phone-top">
+        <div class="phone-status-bar">
+          <span class="phone-time">{{ phoneClockText }}</span>
+          <span class="phone-notch"></span>
+          <span class="phone-icons">5G 🔋</span>
+        </div>
+        <div class="phone-address-bar">
+          <span class="phone-url">
+            {{
+              phoneTab === 'call'
+                ? '📞 南紀交通 深夜サポート'
+                : phoneTab === 'app'
+                  ? '📱 南紀交通 公式アプリ'
+                  : '🔒 nanki-kotsu.example.jp'
+            }}
+          </span>
+          <button type="button" class="phone-close-btn" (click)="closeModal()" aria-label="スマホを閉じる">
+            ✕ 閉じる
+          </button>
+        </div>
+        <div class="phone-tabs">
+          <button
+            type="button"
+            class="phone-tab-btn"
+            [class.active]="phoneTab === 'home'"
+            (click)="phoneTab = 'home'"
+          >
+            🌐 HP
+          </button>
+          <button
+            type="button"
+            class="phone-tab-btn"
+            *ngIf="flags['installed_app']"
+            [class.active]="phoneTab === 'app'"
+            (click)="phoneTab = 'app'"
+          >
+            📱 アプリ
+          </button>
+          <button
+            type="button"
+            class="phone-tab-btn"
+            [class.active]="phoneTab === 'call'"
+            (click)="phoneTab = 'call'"
+          >
+            📞 電話
+          </button>
+        </div>
+      </div>
+      <div class="phone-viewport">
+        <div class="phone-screen">
+          <app-homepage *ngIf="phoneTab === 'home'"></app-homepage>
+          <app-nanki-app *ngIf="phoneTab === 'app'"></app-nanki-app>
+          <app-nanki-call *ngIf="phoneTab === 'call'" (hangUp)="closeModal()"></app-nanki-call>
+        </div>
+      </div>
+      <div class="phone-bottom">
+        <span class="phone-home-pill"></span>
+      </div>
+    </div>
+
+    <!-- バス車内の操作パネルフレーム（バスコンソール） -->
+    <div
+      class="console-device"
+      *ngIf="activeModal === 'bus-console'"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="console-device-bar">
+        <div class="embedded-modal-title">
+          <span>🖥️ 車内操作用ディスプレイ</span>
+        </div>
+        <button type="button" class="embedded-close-btn" (click)="closeModal()">
+          ✕ 画面から離れる
+        </button>
+      </div>
+      <div class="console-viewport">
+        <div class="console-device-body">
+          <busConsole-root [embedded]="true"></busConsole-root>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

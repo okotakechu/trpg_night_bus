@@ -1,0 +1,9 @@
+<div class="error-popup" 
+     *ngIf="message" 
+     [ngClass]="{
+       'error': type === 'error',
+       'ok': type === 'ok'
+     }">
+  <p>{{ message }}</p>
+  <button (click)="close()">閉じる</button>
+</div>

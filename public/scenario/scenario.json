@@ -1,0 +1,2262 @@
+{
+  "start": "top",
+  "passages": {
+    "top": {
+      "id": "top",
+      "title": "高速バス 22:45発 和歌山行き",
+      "text": "少し先の未来、完全自動運転の夜行高速バスで起きる、ひと晩のミステリー。\n\nあなたが主人公になりきって進める **1人用ロールプレイ・ゲームブック** です。主人公の性格や「今夜和歌山へ向かう理由」を思い描きながら、主人公がどう考え、どう動くかを体験してみてください。",
+      "choices": [
+        {
+          "text": "はじめる（主人公を作成して開始）",
+          "next": "intro0"
+        },
+        {
+          "text": "遊び方・ロールプレイのヒント",
+          "next": "how_to_play"
+        }
+      ],
+      "background": "/scenario/bg/bg_title.jpg"
+    },
+    "how_to_play": {
+      "id": "how_to_play",
+      "title": "遊び方・ロールプレイのヒント",
+      "text": "### ロールプレイを楽しむために\n- 最初に主人公の名前や **「明日の朝8時までに和歌山へ向かう理由」**、性格の指針を設定できます。\n- 選択肢を選ぶときや、会話で気になった単語を尋ねるときは、**「この人物ならどう感じ、何を選ぶか？」** を想像しながら進めてみてください。\n- 上部バーの **「🎭 RPメモ」** から、そのときの心の声や推理をいつでも書き留められます（エンディングで旅の記録として振り返れます）。\n\n### 基本ルール\n- 成否判定は画面内の **ダイスボタン（1〜100）** で自動処理されます。目標値以下の出目で成功です。\n- 「体力」や「冷静さ」は危機や恐怖で減少します。**冷静さが下がるほど全判定に段階的なペナルティ**（6以下「動揺」-10%／3以下「焦燥」-20%・機器操作に余計な時間）がかかり、**0になると「狂気」に呑まれて行動不能（BAD END）** となります。休憩中に深呼吸して少し立て直すことも可能です。\n- 物語の途中でスマホ画面や車内の機器を直接操作する場面があり、操作結果は物語の展開に影響します。\n\n### 作品について・ネタバレ配慮のお願い\n- 本作はフィクションであり、実在の人物・団体・運行会社・施設とは一切関係ありません。\n- SNS等で感想やプレイ結果を共有される際は、未プレイの方の楽しみを守るため、**物語の真相や核心となる展開のネタバレにご配慮**いただけますと幸いです（エンディング画面の「ネタバレなしで結果をシェア」機能もぜひご活用ください）。",
+      "choices": [
+        {
+          "text": "タイトルへ戻る",
+          "next": "top"
+        }
+      ],
+      "background": "/scenario/bg/bg_title.jpg"
+    },
+    "intro0": {
+      "id": "intro0",
+      "title": "導入",
+      "text": "これは少し先の未来の物語。\n\nある寒い冬の夜、{{name}}は東京にいる。時刻は22時過ぎ。\n\n**「{{reason}}」**という理由で、明日の朝8時までに和歌山駅に到着しなければならない。",
+      "rpPrompt": "急な事情を抱え、夜の東京で時計を見つめる{{name}}。今、胸の奥にはどんな思いがあるだろうか？",
+      "choices": [
+        {
+          "text": "急いで移動手段を探す",
+          "next": "intro1"
+        }
+      ],
+      "background": "/scenario/bg/bg_intro_night.jpg"
+    },
+    "intro1": {
+      "id": "intro1",
+      "title": "導入",
+      "text": "すでに終電はなく、公共交通機関の選択肢は限られている。焦る気持ちで調べると、新宿バスターミナルから直通の夜行高速バスが出ていることが分かった。\n\n出発は **22時45分**、和歌山駅到着は **翌朝7時00分**。これに乗れば朝8時に間に合う。あなたは急いでバス会社のホームページを開いた。",
+      "extraTexts": [
+        {
+          "conditions": {
+            "all": [
+              "opened_home",
+              {
+                "not": "tried_home"
+              }
+            ]
+          },
+          "text": "> 💡 ホームページ内の **「予約フォームへ」** ボタンから予約を試してみよう。"
+        },
+        {
+          "conditions": "tried_home",
+          "text": "> ホームページはシステムメンテナンス中でWeb予約ができなかった。案内に従い、新宿のバスセンター窓口へ直接向かおう。"
+        }
+      ],
+      "choices": [
+        {
+          "text": "南紀交通のホームページを開く",
+          "modal": "nanki-home",
+          "setFlags": {
+            "opened_home": true
+          }
+        },
+        {
+          "text": "新宿のバスセンターへ直接向かう",
+          "next": "bus_center0",
+          "conditions": "tried_home"
+        }
+      ],
+      "background": "/scenario/bg/bg_intro_night.jpg"
+    },
+    "bus_center0": {
+      "id": "bus_center0",
+      "title": "新宿バスセンター",
+      "text": "急いでバスセンターの窓口へ向かうと、受付の係員が申し訳なさそうに頭を下げた。\n\n「すみません、現在システム障害でWeb予約ができなくなっておりまして……。こちらで直接ご予約を受け付けます」",
+      "choices": [
+        {
+          "text": "窓口で和歌山行きのバスを予約する",
+          "next": "bus_center1"
+        }
+      ],
+      "background": "/scenario/bg/bus_center.jpg",
+      "characterImage": "/scenario/char/clerk.png",
+      "characterAlt": "新宿バスセンターの窓口係員"
+    },
+    "bus_center1": {
+      "id": "bus_center1",
+      "title": "新宿バスセンター",
+      "text": "手続きを終えると、係員が付け加えた。\n\n「現在システム障害の影響で出発は30分ほど遅れる見込みです。到着時刻も15分遅れて **7時15分** となる予定です、ご了承ください」\n\nそれでも8時には十分間に合う。あなたはチケットを受け取った。",
+      "choices": [
+        {
+          "text": "係員にもう少し話を聞いてみる",
+          "next": "bus_center_chat"
+        },
+        {
+          "text": "バス乗り場へ向かう",
+          "next": "bus_stop0"
+        }
+      ],
+      "background": "/scenario/bg/bus_center.jpg",
+      "characterImage": "/scenario/char/clerk.png",
+      "characterAlt": "新宿バスセンターの窓口係員",
+      "onEnter": {
+        "set": {
+          "booked_ticket": true,
+          "heard_delay": true
+        }
+      }
+    },
+    "bus_stop0": {
+      "id": "bus_stop0",
+      "title": "バス乗り場",
+      "text": "乗り場に着くと、入口で乗務員の男性が車体に取り付けられた電子パネルを操作していた。声を掛けると、「ああ、窓口から電話で聞いていますよ。まもなく出発ですのでご乗車ください」と案内される。\n\n案内された席は、独立3列シートの **最前列の右（1-C）、運転席のすぐ後ろ** だ。",
+      "choices": [
+        {
+          "text": "自分の座席まわりを確認する",
+          "next": "bus_stop1-1"
+        },
+        {
+          "text": "車内の周囲を確認する",
+          "next": "bus_stop1-2"
+        },
+        {
+          "text": "乗務員に少し話を聞いてみる",
+          "next": "bus_stop_staff_chat",
+          "conditions": {
+            "not": "staff_chat_done"
+          }
+        }
+      ],
+      "background": "/scenario/bg/bus_stop.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_stop1-1": {
+      "id": "bus_stop1-1",
+      "title": "バス座席",
+      "text": "座席にはブランケットが置かれ、前ポケットにはチラシが挟まれていた。\n\nチラシには『**南紀交通アプリ配信中！** 標準ダイヤの確認や発車リマインダー通知など便利な機能満載！』という案内とQRコードが印刷されている。",
+      "choices": [
+        {
+          "text": "スマホに南紀交通アプリを入れてみる",
+          "next": "bus_stop2",
+          "setFlags": {
+            "installed_app": true
+          }
+        },
+        {
+          "text": "チラシを戻して出発を待つ",
+          "next": "bus_stop2"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_seat.jpg"
+    },
+    "bus_stop1-2": {
+      "id": "bus_stop1-2",
+      "title": "車内の様子",
+      "text": "周囲を見回すと、他の乗客はすでに乗り終えているようだ。座席はほぼ満席で、どの席もカーテンが引かれているため他の乗客の顔までは見えない。",
+      "choices": [
+        {
+          "text": "席に座って出発を待つ",
+          "next": "bus_stop2"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_seat.jpg"
+    },
+    "bus_stop2": {
+      "id": "bus_stop2",
+      "title": "出発時刻",
+      "text": "やがて出発予定時刻になるが、乗務員が戻ってこない。閉まりきっていない扉の外から、誰かが言い争うような声が聞こえてくる。",
+      "choices": [
+        {
+          "text": "困っているなら放っておけない。外の様子を見に行く",
+          "next": "bus_stop3-1"
+        },
+        {
+          "text": "余計な関わりは避けたい。そのまま席で待機する",
+          "next": "bus_stop3_wait"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "bus_stop3_wait": {
+      "id": "bus_stop3_wait",
+      "title": "出発の遅れ",
+      "text": "関わるのも億劫で席にとどまっていると、10分ほど経ってから、ようやく乗務員が疲れた顔で車内に戻ってきた。",
+      "onEnter": {
+        "set": {
+          "loop_short": true
+        }
+      },
+      "choices": [
+        {
+          "text": "出発のアナウンスを聞く",
+          "next": "bus_stop4"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "bus_stop3-1": {
+      "id": "bus_stop3-1",
+      "title": "乗り場のトラブル",
+      "text": "外を覗くと、乗務員が海外からの旅行客らしき団体に囲まれて困惑していた。団体客は早口で何かを訴えている。",
+      "check": {
+        "label": "団体客の言葉を聞き取る",
+        "stat": "knowledge",
+        "successNext": "bus_stop3-2",
+        "failNext": "bus_stop3-3"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_stop.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_stop3-2": {
+      "id": "bus_stop3-2",
+      "title": "誤乗の案内",
+      "text": "早口の中に「オカヤマ」という地名が混じっているのを聞き取った。どうやら「和歌山」ではなく「岡山」行きの乗り場を探しているらしい。\n\nそのことを乗務員に伝えると、乗務員は礼を言ってすぐに正しい乗り場へ案内していった。遅れは最小限で済みそうだ。",
+      "onEnter": {
+        "set": {
+          "loop_short": false,
+          "helped_tourists": true
+        }
+      },
+      "choices": [
+        {
+          "text": "自分の座席に戻る",
+          "next": "bus_stop4"
+        }
+      ],
+      "background": "/scenario/bg/bus_stop.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_stop3-3": {
+      "id": "bus_stop3-3",
+      "title": "すれ違い",
+      "text": "団体客の早口は聞き取れず、乗務員も困惑したまま身振り手振りで対応を続けていた。やがて団体客は諦めたように去っていったが、10分ほど余計に時間が過ぎてしまった。",
+      "onEnter": {
+        "set": {
+          "loop_short": true
+        }
+      },
+      "choices": [
+        {
+          "text": "自分の座席に戻る",
+          "next": "bus_stop4"
+        }
+      ],
+      "background": "/scenario/bg/bus_stop.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_stop4": {
+      "id": "bus_stop4",
+      "title": "出発アナウンス",
+      "text": "乗務員が車内に戻り、マイクを手に取った。\n\n「本日は南紀交通をご利用いただきありがとうございます。こちらのバスは22時45分 新宿発、和歌山行きの高速バスです。途中、浜松サービスエリアにてバッテリー充電を兼ねた休憩がありますが、それ以外の場所には停車いたしません。なお、本バスは **完全自動運転** となり、運転手は同乗いたしません。運行中に何かございましたらお電話にてご連絡ください」",
+      "check": {
+        "label": "完全自動運転バスについての記憶を探る",
+        "stat": "knowledge",
+        "successNext": "bus_stop6-1",
+        "failNext": "bus_stop6-2"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_in.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_stop6-1": {
+      "id": "bus_stop6-1",
+      "title": "出発",
+      "text": "そういえば最近、レベル5の完全自動運転高速バスが認可され運行が始まった、というニュースを見た記憶がある。時代の進歩を感じた。",
+      "choices": [
+        {
+          "text": "シートベルトを締め、発車を待つ",
+          "next": "bus_stop7"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "bus_stop6-2": {
+      "id": "bus_stop6-2",
+      "title": "出発",
+      "text": "少なくとも自分の知る限り、運転手なしで高速道路を走る長距離バスはまだ一般的ではないはずだ。胸の奥にわずかな不安がよぎる。",
+      "choices": [
+        {
+          "text": "シートベルトを締め、発車を待つ",
+          "next": "bus_stop7"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "bus_stop7": {
+      "id": "bus_stop7",
+      "title": "夜行バスの走行",
+      "text": "アナウンスを終えた乗務員はバスを降り、自動で扉が閉まる。車体は驚くほど滑らかに発車し、やがて高速道路へと合流した。\n\n最初は無人運転に緊張していたものの、揺れの少ない安定した走行に、{{name}}のまぶたは次第に重くなっていく……。",
+      "rpPrompt": "窓を流れる夜の東京の灯りを見つめながら、{{name}}は明朝の「{{reason}}」のことをどう思っていたろうか？",
+      "choices": [
+        {
+          "text": "眠りにつく",
+          "next": "sa_arrive_1",
+          "transition": "sleep"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "sa_arrive_1": {
+      "id": "sa_arrive_1",
+      "title": "浜松サービスエリア到着",
+      "text": "減速する気配に目を覚ますと、落ち着いた合成音声が車内に流れた。\n\n「浜松サービスエリアに到着いたしました。{{break_minutes}}分の休憩の後、**『{{departure_time}}』** に発車いたします。お時間までにバスへお戻りください」\n\n停車したバスの扉が開く。休憩時間は自由に行動できそうだ。",
+      "extraTexts": [
+        {
+          "conditions": "loop_short",
+          "text": "> ⏱️ 新宿での出発が遅れたぶん、休憩時間が **{{break_minutes}}分** に短縮されているようだ。限られた時間で動かなければならない。"
+        }
+      ],
+      "onEnter": {
+        "set": {
+          "loop_count": 1,
+          "loop_stage": 1,
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false
+        }
+      },
+      "choices": [
+        {
+          "text": "行動を選ぶ",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "memory_fog_check": {
+      "id": "memory_fog_check",
+      "title": "霞む記憶",
+      "text": "――減速の気配で目を覚ました瞬間、頭の中に濃い霧がかかったような違和感が走る。\n\nさっきまで自分が何をしていたのか……いや、そもそも自分は今どこにいる？ 何度も同じ景色を見ているような気がするのに、記憶がすり抜けていく。",
+      "check": {
+        "label": "霧を振り払い記憶を取り戻す",
+        "stat": "willpower",
+        "scaleByFlag": {
+          "flag": "loop_count",
+          "multiplier": -10
+        },
+        "successNext": "memory_fog_ok",
+        "failNext": "memory_fog_fail",
+        "failEffects": {
+          "calm": -1
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_in.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "memory_fog_ok": {
+      "id": "memory_fog_ok",
+      "title": "記憶の回復",
+      "text": "強く頭を振り、深呼吸する。――思い出した。さっきもこのサービスエリアにいたはずだ。なぜか頭の中がぼんやりしていたが、はっきりと記憶を取り戻した。",
+      "onEnter": {
+        "set": {
+          "memory_recovered": true
+        }
+      },
+      "choices": [
+        {
+          "text": "周囲の状況を確認する",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "eq": [
+                  "loop_count",
+                  2
+                ]
+              },
+              "next": "sa_arrive_2"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  2
+                ]
+              },
+              "next": "sa_arrive_2"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  3
+                ]
+              },
+              "next": "sa_arrive_3"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  4
+                ]
+              },
+              "next": "sa_arrive_4"
+            },
+            {
+              "next": "sa_arrive_5"
+            }
+          ]
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "memory_fog_fail": {
+      "id": "memory_fog_fail",
+      "title": "失われた時間",
+      "text": "頭がぼんやりとして思考がまとまらない。気づけばすでに15分ほどが過ぎてしまっていた。それでも心の奥底に、拭えない焦燥感だけが残っている……。",
+      "onEnter": {
+        "set": {
+          "timer": 15,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "loop_realized": true
+        }
+      },
+      "choices": [
+        {
+          "text": "残りの時間で行動する",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg",
+      "screenEffect": "shock"
+    },
+    "sa_arrive_2": {
+      "id": "sa_arrive_2",
+      "title": "あり得ない時刻",
+      "text": "思わずカーテンを押し開けて、窓の外を覗き込む。\n\n夜の闇に浮かび上がる **「HAMAMATSU」** の看板。間違いなく、さっき出発したはずの **浜松サービスエリア** だ。\n\n震える手でスマートフォンの画面を点ける。そこに表示されていた時刻は——**『{{arrival_time}}』**。先ほどここへ到着したときと、一分一秒違わぬ時刻だった。\n\n周囲を見回せば、他の乗客たちは何事もなかったかのように次々と席を立ち、開いた扉から外へ降りていく。――おかしい。時間が、戻っている。",
+      "rpPrompt": "あり得ない光景を目の当たりにした瞬間、{{name}}の口からこぼれた言葉や感情はどんなものだったろうか？",
+      "onEnter": {
+        "set": {
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "loop_realized": true
+        }
+      },
+      "check": {
+        "label": "異常事態に冷静さを保つ",
+        "stat": "calm",
+        "successNext": "sa_arrive_2_calm",
+        "failNext": "sa_arrive_2_panic",
+        "failEffects": {
+          "calm": -2
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/service_area.jpg",
+      "screenEffect": "shock"
+    },
+    "sa_arrive_2_calm": {
+      "id": "sa_arrive_2_calm",
+      "title": "異常な繰り返し",
+      "text": "背筋に冷たいものが走ったが、あなたは深く息を吐いて気持ちを落ち着けた。同じ場所・同じ時間に戻されている。原因を調査しなければ。",
+      "choices": [
+        {
+          "text": "浜松SAで行動を選ぶ",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_arrive_2_panic": {
+      "id": "sa_arrive_2_panic",
+      "title": "動揺",
+      "text": "あり得ない光景に動揺し、あなたは思わずバスから飛び出して周囲を確認してしまった。するとコンビニ横の喫煙所から、中高年の男性が声を掛けてくる。",
+      "choices": [
+        {
+          "text": "男性のほうを見る",
+          "next": "sa_outside_man",
+          "setFlags": {
+            "man_revisit_this_loop": false
+          }
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_arrive_3": {
+      "id": "sa_arrive_3",
+      "title": "浜松SA到着",
+      "text": "再び減速の気配。そして繰り返される「浜松サービスエリアに到着いたしました。**『{{departure_time}}』** に発車いたします」という音声。\n\n扉が開き、乗客たちがゆっくりと降りていく。",
+      "onEnter": {
+        "set": {
+          "loop_stage": 3,
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "loop_realized": true
+        }
+      },
+      "check": {
+        "label": "降りていく乗客の様子を見る",
+        "stat": "observation",
+        "successNext": "sa_arrive_3_notice",
+        "failNext": "sa_hub"
+      },
+      "choices": [],
+      "background": "/scenario/bg/service_area.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "sa_arrive_3_notice": {
+      "id": "sa_arrive_3_notice",
+      "title": "減っていく降車客",
+      "text": "よく見ると、これまでよりもバスから降りる乗客の数が明らかに少ない。カーテン越しに漏れ聞こえる息遣いもどこか重く、乗客たちは無意識のうちに疲労を蓄積しているようだ。",
+      "onEnter": {
+        "set": {
+          "noticed_fewer": true
+        }
+      },
+      "choices": [
+        {
+          "text": "行動を選ぶ",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_arrive_4": {
+      "id": "sa_arrive_4",
+      "title": "浜松SA到着",
+      "text": "またしても浜松サービスエリア。繰り返されるアナウンスの声は相変わらず穏やかだが、バスから降りる乗客はほんの数人しかいない。\n\n外の空気は刺すように冷たく、妙な静けさが辺りを包んでいる。",
+      "onEnter": {
+        "set": {
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "loop_realized": true
+        },
+        "calm": -1
+      },
+      "choices": [
+        {
+          "text": "行動を選ぶ",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_arrive_5": {
+      "id": "sa_arrive_5",
+      "title": "静まり返った浜松SA",
+      "text": "バスは再び浜松サービスエリアに停車した。しかし扉が開いても、降りていく乗客は **誰ひとりいない**。\n\n静まり返った車内に、これまでとは違う無機質な機械音が響き渡る。\n\n**『最適なルートに変更しました』**",
+      "rpPrompt": "不気味なほど静まり返った車内。{{name}}はどんな覚悟を胸に、この休憩時間を過ごすだろうか？",
+      "onEnter": {
+        "set": {
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "route_updated": true,
+          "loop_realized": true
+        },
+        "calm": -1
+      },
+      "choices": [
+        {
+          "text": "行動を選ぶ",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg",
+      "screenEffect": "shock"
+    },
+    "sa_hub": {
+      "id": "sa_hub",
+      "title": "浜松サービスエリア（休憩時間）",
+      "text": "バスの扉は開いている。出発時刻の **{{departure_time}}** までの休憩時間、{{name}}はどう行動するか決めよう。",
+      "extraTexts": [
+        {
+          "conditions": {
+            "all": [
+              {
+                "gte": [
+                  "loop_stage",
+                  2
+                ]
+              },
+              {
+                "lte": [
+                  "effective_rem",
+                  9
+                ]
+              }
+            ]
+          },
+          "text": "> ⏱️ **出発時刻（{{departure_time}}）が迫っている。** これから大きな行動を取る余裕はない。バスに乗ったまま出発するか、ここで降りるか決めなければならない。"
+        }
+      ],
+      "choices": [
+        {
+          "text": "バスの外に出てみる（移動 5分）",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "gte": [
+                  "loop_stage",
+                  5
+                ]
+              },
+              "next": "sa_outside_empty"
+            },
+            {
+              "next": "sa_outside_intro"
+            }
+          ],
+          "effects": {
+            "inc": {
+              "timer": 5
+            }
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "バスの中を探索する",
+          "next": "bus_inside_hub",
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "深呼吸して気持ちを落ち着ける（5分）",
+          "next": "sa_breathe",
+          "conditions": {
+            "lte": [
+              "calm_val",
+              6
+            ]
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "南紀交通へ電話で問い合わせる",
+          "modal": "nanki-call",
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "自席に戻り、出発時刻（{{departure_time}}）を待つ",
+          "nextByCondition": [
+            {
+              "conditions": "schedule_fixed",
+              "next": "ending_true"
+            },
+            {
+              "conditions": {
+                "gte": [
+                  "loop_stage",
+                  5
+                ]
+              },
+              "next": "ending_bad_intro"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  1
+                ]
+              },
+              "next": "depart_1"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  2
+                ]
+              },
+              "next": "depart_2"
+            },
+            {
+              "conditions": {
+                "eq": [
+                  "loop_stage",
+                  3
+                ]
+              },
+              "next": "depart_3"
+            },
+            {
+              "next": "depart_4"
+            }
+          ],
+          "effects": {
+            "set": {
+              "in_sa_break": false
+            }
+          }
+        },
+        {
+          "text": "このバスには乗らず、浜松SAで降りる",
+          "next": "confirm_get_off",
+          "conditions": {
+            "any": [
+              {
+                "gte": [
+                  "loop_stage",
+                  2
+                ]
+              },
+              "checked_console"
+            ]
+          }
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_outside_empty": {
+      "id": "sa_outside_empty",
+      "title": "無人の喫煙所",
+      "text": "冷たい夜風の中、コンビニ横の喫煙所を覗いてみるが、いつもいた中高年の男性の姿はどこにもない。サービスエリア全体が不気味なほど静まり返っている。",
+      "choices": [
+        {
+          "text": "SA建物前の道路交通情報板を見る",
+          "next": "sa_traffic_board"
+        },
+        {
+          "text": "バスへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_traffic_board": {
+      "id": "sa_traffic_board",
+      "title": "道路交通情報板",
+      "text": "サービスエリアの建物入口の脇に、オレンジと緑の文字が浮かび上がる **道路交通情報板（電光掲示板）** が設置されている。\n\n> **【新東名・新名神 所要時間案内（浜松SA 発）】**\n>\n> - **豊田JCT** まで …… 約 **50分**（順調）\n> - **四日市JCT** まで …… 約 **1時間30分**（順調）\n> - **土山IC** まで …… 約 **1時間55分**（順調）\n> - **草津JCT** まで …… 約 **2時間15分**（順調）\n> - **和歌山方面** …… 約 **4時間00分**（順調）\n\n大型車・深夜帯の標準的な走行目安のようだ。現在、新東名・新名神ともに渋滞や通行止めの表示は出ていない。",
+      "choices": [
+        {
+          "text": "喫煙所のほうへ戻る",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "gte": [
+                  "loop_stage",
+                  5
+                ]
+              },
+              "next": "sa_outside_empty"
+            },
+            {
+              "next": "sa_outside_intro"
+            }
+          ]
+        },
+        {
+          "text": "バスへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_outside_intro": {
+      "id": "sa_outside_intro",
+      "title": "コンビニ横の喫煙所",
+      "text": "",
+      "extraTexts": [
+        {
+          "conditions": "talked_man_this_loop",
+          "text": "冷たい夜風の中、コンビニ横の喫煙所へ戻ると、さきほどの中高年の男性がまだそこに佇んでいた。\n\nこちらに気づくと、男性は軽く手を上げて声を掛けてくる。"
+        },
+        {
+          "conditions": {
+            "all": [
+              {
+                "not": "met_sa_man"
+              },
+              {
+                "not": "talked_man_this_loop"
+              }
+            ]
+          },
+          "text": "バスのステップを降りると、真冬の冷たい夜気が頬を刺した。体を伸ばしながらコンビニ横の喫煙所の前を通りかかると、缶コーヒーを手にした人懐っこそうな中高年の男性と目が合う。\n\n同じ夜行バスから降りてきた乗客のようだ。男性は気さくにこちらへ声を掛けてきた。"
+        },
+        {
+          "conditions": {
+            "all": [
+              {
+                "not": "met_sa_man"
+              },
+              {
+                "not": "talked_man_this_loop"
+              },
+              {
+                "eq": [
+                  "loop_stage",
+                  3
+                ]
+              }
+            ]
+          },
+          "text": "ただ、よく見ると目の下にうっすらと影が差し、どこか少し疲れているように見える。"
+        },
+        {
+          "conditions": {
+            "all": [
+              {
+                "not": "met_sa_man"
+              },
+              {
+                "not": "talked_man_this_loop"
+              },
+              {
+                "eq": [
+                  "loop_stage",
+                  4
+                ]
+              }
+            ]
+          },
+          "text": "ただ、その顔色は悪く、肩も落ちていて、ひどく疲れ切っているように見える。"
+        },
+        {
+          "conditions": {
+            "all": [
+              "met_sa_man",
+              {
+                "not": "talked_man_this_loop"
+              },
+              {
+                "lte": [
+                  "loop_stage",
+                  2
+                ]
+              }
+            ]
+          },
+          "text": "冷たい夜気の中、コンビニ横の喫煙所へ目を向けると、先ほどとまったく同じ場所に、缶コーヒーを手にしたあの中高年の男性が立っていた。\n\n目が合うと、男性は以前話したことなどまるで覚えていない様子で、初めて会ったかのように気さくに声を掛けてくる。"
+        },
+        {
+          "conditions": {
+            "all": [
+              "met_sa_man",
+              {
+                "not": "talked_man_this_loop"
+              },
+              {
+                "eq": [
+                  "loop_stage",
+                  3
+                ]
+              }
+            ]
+          },
+          "text": "再びコンビニ横の喫煙所の前を通りかかると、またもあの中高年の男性が同じ場所に佇んでいた。\n\nこちらに気づいて以前と同じように気さくに声を掛けてくるが、**よく見ると目の下にうっすらと影が差し、どこか少し疲れているように見える**。"
+        },
+        {
+          "conditions": {
+            "all": [
+              "met_sa_man",
+              {
+                "not": "talked_man_this_loop"
+              },
+              {
+                "eq": [
+                  "loop_stage",
+                  4
+                ]
+              }
+            ]
+          },
+          "text": "ひっそりとした深夜のサービスエリア。コンビニ横の喫煙所には、あの中高年の男性がぽつんと立っていた。\n\nこちらを見ていつも通り声を掛けてくるが、**顔色は悪く、肩も落ちていて、ひどく疲れ切っているように見える**。それでも口調だけは以前と変わらない。"
+        }
+      ],
+      "choices": [
+        {
+          "text": "男性の話を聞く",
+          "next": "sa_outside_man",
+          "conditions": {
+            "not": "talked_man_this_loop"
+          },
+          "setFlags": {
+            "man_revisit_this_loop": false
+          }
+        },
+        {
+          "text": "もう一度話しかける",
+          "next": "sa_outside_man",
+          "conditions": "talked_man_this_loop",
+          "setFlags": {
+            "man_revisit_this_loop": true
+          }
+        },
+        {
+          "text": "SA建物前の道路交通情報板を見る",
+          "next": "sa_traffic_board"
+        },
+        {
+          "text": "軽く会釈してバスへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg",
+      "characterImage": "/scenario/char/sa_man.png",
+      "characterAlt": "喫煙所の常連客"
+    },
+    "sa_outside_man": {
+      "id": "sa_outside_man",
+      "title": "喫煙所の常連客との会話",
+      "text": "",
+      "chat": {
+        "npcId": "sa_man",
+        "npcName": "喫煙所の常連客",
+        "returnNext": "sa_hub",
+        "returnLabel": "バスへ戻る",
+        "flirtEndNext": "ending_flirt_man",
+        "flirtEndLabel": "警備員が駆け寄ってくる……",
+        "flirtEndMessage": "🚨 男性の悲鳴のような通報を聞きつけ、サービスエリアの警備員がこちらへ走ってくる！"
+      },
+      "onEnter": {
+        "set": {
+          "met_sa_man": true,
+          "talked_man_this_loop": true
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/service_area.jpg",
+      "characterImage": "/scenario/char/sa_man.png",
+      "characterAlt": "喫煙所の常連客"
+    },
+    "bus_inside_hub": {
+      "id": "bus_inside_hub",
+      "title": "バス内部の探索",
+      "text": "バスの車内は眠っている乗客も多く静まり返っている。どこを調べてみようか。",
+      "choices": [
+        {
+          "text": "操作用ディスプレイを調べる（5分）",
+          "next": "bus_console_scene",
+          "effects": {
+            "inc": {
+              "timer": 5
+            }
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "運転席の周辺を調べる（10分）",
+          "next": "driver_seat_check",
+          "conditions": {
+            "not": "has_id_card"
+          },
+          "minEffectiveRem": 15
+        },
+        {
+          "text": "バス下部の貨物室を覗く（10分）",
+          "next": "cargo_check_spot",
+          "conditions": {
+            "not": "checked_cargo"
+          },
+          "minEffectiveRem": 15
+        },
+        {
+          "text": "貨物室の奥の装置を確認する",
+          "next": "cargo_destroy_confirm",
+          "conditions": "checked_cargo",
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "自席（1-C）のまわりを確認する（5分）",
+          "next": "bus_seat_check",
+          "conditions": {
+            "not": "installed_app"
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "休憩メニューへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "bus_console_scene": {
+      "id": "bus_console_scene",
+      "title": "操作用ディスプレイ",
+      "text": "車体前方に、何かを操作するためのタッチパネル式ディスプレイが設置されている。画面の横には **丸いカードリーダー** が付いている。\n\n画面には「運行スケジュール」「全ルート確認」「座席表」の項目が並んでいる。",
+      "onEnter": {
+        "set": {
+          "checked_console": true
+        }
+      },
+      "choices": [
+        {
+          "text": "画面に触れて操作する",
+          "modal": "bus-console",
+          "setFlags": {
+            "opened_bus_console": true
+          }
+        },
+        {
+          "text": "行程表の通過時刻を確認する（5分）",
+          "next": "console_analyze_check",
+          "conditions": {
+            "all": [
+              "opened_bus_console",
+              {
+                "not": "noticed_schedule_bug"
+              },
+              {
+                "gte": [
+                  "calm_val",
+                  1
+                ]
+              }
+            ]
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "車内探索へ戻る",
+          "next": "bus_inside_hub"
+        },
+        {
+          "text": "休憩メニューへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_console.jpg"
+    },
+    "console_analyze_check": {
+      "id": "console_analyze_check",
+      "title": "運行スケジュールの確認",
+      "text": "ディスプレイに表示された行程表の通過地点や時刻を、じっくりと確認してみる。",
+      "onEnter": {
+        "inc": {
+          "timer": 5
+        }
+      },
+      "check": {
+        "label": "行程表の内容を読み解く",
+        "stat": "knowledge",
+        "modifier": -10,
+        "successNext": "console_analyze_ok",
+        "failNext": "console_analyze_fail"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bus_console.jpg"
+    },
+    "console_analyze_ok": {
+      "id": "console_analyze_ok",
+      "title": "不自然な行程表",
+      "text": "行程表を見て、強い違和感を覚えた。通常であればSAやICの通過時刻が記載されるはずなのに、なぜか **「粟ヶ岳トンネル」「鈴鹿トンネル」** といったトンネルの通過時刻が記載されている。",
+      "onEnter": {
+        "set": {
+          "noticed_schedule_bug": true
+        }
+      },
+      "choices": [
+        {
+          "text": "操作用ディスプレイへ戻る",
+          "next": "bus_console_scene"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_console.jpg"
+    },
+    "console_analyze_fail": {
+      "id": "console_analyze_fail",
+      "title": "行程表の確認",
+      "text": "通過地点や時刻が並んでいるが、ぱっと見ただけでは特に引っかかる点までは掴めなかった。",
+      "choices": [
+        {
+          "text": "操作用ディスプレイへ戻る",
+          "next": "bus_console_scene"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_console.jpg"
+    },
+    "driver_seat_check": {
+      "id": "driver_seat_check",
+      "title": "無人の運転席",
+      "text": "運転席には誰もいない。ハンドルも計器類も静かに待機状態になっている。足元や座席の隙間を注意深く探ってみる。",
+      "onEnter": {
+        "inc": {
+          "timer": 10
+        }
+      },
+      "check": {
+        "label": "運転席の周辺を探す",
+        "stat": "observation",
+        "successNext": "driver_seat_ok",
+        "failNext": "driver_seat_fail"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_driver_seat.jpg"
+    },
+    "driver_seat_ok": {
+      "id": "driver_seat_ok",
+      "title": "落ちていた社員証",
+      "text": "座席の足元の影に、プラスチック製のカードが落ちているのを見つけた。\n\n拾い上げると、顔写真から出発前に乗り場にいた乗務員・**山田太郎の社員証** だということが分かる。",
+      "choices": [
+        {
+          "text": "社員証を手に取り、車内探索へ戻る",
+          "next": "bus_inside_hub",
+          "setFlags": {
+            "has_id_card": true
+          }
+        }
+      ],
+      "background": "/scenario/bg/bg_driver_seat.jpg"
+    },
+    "driver_seat_fail": {
+      "id": "driver_seat_fail",
+      "title": "見つからず",
+      "text": "車内灯が暗く、運転席まわりを一通り見ただけでは特に目ぼしいものは見つからなかった。",
+      "choices": [
+        {
+          "text": "車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_driver_seat.jpg"
+    },
+    "cargo_check_spot": {
+      "id": "cargo_check_spot",
+      "title": "バスの貨物室",
+      "text": "車体下部にある荷物用の貨物室を覗き込む。手前には乗客のスーツケースが並んでいるが、奥のほうは暗がりに沈んでよく見えない。",
+      "onEnter": {
+        "inc": {
+          "timer": 10
+        },
+        "set": {
+          "visited_cargo": true
+        }
+      },
+      "check": {
+        "label": "暗い貨物室の奥を覗き込む",
+        "stat": "observation",
+        "successNext": "cargo_check_tech",
+        "failNext": "cargo_check_fail"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_cargo_closed.jpg"
+    },
+    "cargo_check_tech": {
+      "id": "cargo_check_tech",
+      "title": "謎の装置",
+      "text": "荷物の奥に、見慣れない大型の精密機械が厳重に固定されている。微かな駆動音と青白いインジケーターの光が脈打っている。",
+      "check": {
+        "label": "装置の正体を推測する",
+        "stat": "knowledge",
+        "successNext": "cargo_tech_ok",
+        "failNext": "cargo_tech_fail"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_cargo_device.jpg",
+      "onEnter": {
+        "calm": -1
+      }
+    },
+    "cargo_tech_ok": {
+      "id": "cargo_tech_ok",
+      "title": "走行用ではない装置",
+      "text": "配線や構造からして、それはエンジンでもモーターでも、バッテリーでもない。バスの走行とは無関係な **異質な装置** が、車体の中枢システムに接続されていることが分かった。",
+      "onEnter": {
+        "set": {
+          "checked_cargo": true
+        }
+      },
+      "choices": [
+        {
+          "text": "この装置を破壊できないか確認する",
+          "next": "cargo_destroy_confirm",
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_device.jpg"
+    },
+    "cargo_tech_fail": {
+      "id": "cargo_tech_fail",
+      "title": "正体不明の機械",
+      "text": "自動運転用の大型コンピューターなのか、それとも別の何かなのかは判別できなかった。ただ、普通の高速バスに積まれているものとは思えない不気味さがあった。",
+      "onEnter": {
+        "set": {
+          "checked_cargo": true
+        }
+      },
+      "choices": [
+        {
+          "text": "この装置を破壊できないか確認する",
+          "next": "cargo_destroy_confirm",
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_device.jpg"
+    },
+    "cargo_check_fail": {
+      "id": "cargo_check_fail",
+      "title": "貨物室",
+      "text": "乗客の荷物が整然と並んでいるようだが、暗くて奥はよく見えなかった。",
+      "choices": [
+        {
+          "text": "車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_closed.jpg"
+    },
+    "confirm_get_off": {
+      "id": "confirm_get_off",
+      "title": "途中下車の確認",
+      "text": "本当にこのバスを降りて、浜松サービスエリアに残るだろうか？\n\n周囲は山に囲まれており、最寄り駅までは歩いて30分以上かかりそうだ。タクシーも捕まりそうにない。始発電車に乗っても、**朝8時までに和歌山駅へ到着することはまず不可能** だろう。",
+      "rpPrompt": "大切な予定を控えた深夜のサービスエリア。{{name}}はここで降りるだろうか、それともバスへ戻るだろうか？",
+      "choices": [
+        {
+          "text": "やはりこのバスには乗らず、浜松SAで降りる",
+          "next": "ending_normal"
+        },
+        {
+          "text": "考え直してバスに戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "depart_1": {
+      "id": "depart_1",
+      "title": "浜松SA発",
+      "text": "定刻通り扉が閉まり、バスは再び夜の高速道路へ滑り出す。静かな走行音とともに、抗いがたい強い眠気が押し寄せてきた。",
+      "choices": [
+        {
+          "text": "何か引っかかる……強い意志で起きていようとする",
+          "next": "depart_1_stay_awake_check"
+        },
+        {
+          "text": "明日に備えて体力を温存しよう。眠気に身を任せる",
+          "next": "depart_1_sleep"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "depart_1_stay_awake_check": {
+      "id": "depart_1_stay_awake_check",
+      "title": "眠気との戦い",
+      "text": "まぶたが鉛のように重い。あなたは必死に意識を保とうとする。",
+      "check": {
+        "label": "眠気に抗って起き続ける",
+        "stat": "willpower",
+        "modifier": -10,
+        "successNext": "depart_1_awake_spot",
+        "failNext": "depart_1_sleep"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "depart_1_awake_spot": {
+      "id": "depart_1_awake_spot",
+      "title": "長いトンネル",
+      "text": "なんとか意識を保ったまま1時間近くが過ぎ、バスは長い **鈴鹿トンネル** へ滑り込んだ。\n\n――その瞬間、耳の奥でキィンと高い音が鳴り、車窓を流れるオレンジ色の照明がぐにゃりと歪んだ気がした。",
+      "check": {
+        "label": "車窓の景色を確認する",
+        "stat": "observation",
+        "successNext": "depart_1_awake_reveal",
+        "failNext": "depart_1_sleep"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_tunnel_loop.jpg",
+      "screenEffect": "tunnel-warp"
+    },
+    "depart_1_awake_reveal": {
+      "id": "depart_1_awake_reveal",
+      "title": "あり得ない標識",
+      "text": "トンネルを抜けた瞬間、フロントガラス越しの緑色の道路標識を見て、{{name}}は息を呑んだ。\n\nそこに書かれていたのは **「掛川・磐田」** ——先ほど浜松SAに着く前に、確かに通過したはずの地名だ。\n\n慌てて車内前方のデジタル時計を見上げる。そこに浮かぶ赤い数字は、浜松SA到着前の **『{{pre_sa_time}}』** を指していた。……場所も時間も、まるごと巻き戻っている。",
+      "onEnter": {
+        "set": {
+          "saw_loop_mechanism": true,
+          "loop_realized": true
+        }
+      },
+      "choices": [
+        {
+          "text": "震える気持ちを抑え、バスの行く先を見守る",
+          "conditions": {
+            "not": "loop_short"
+          },
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "sa_arrive_2_awake"
+            }
+          ],
+          "effects": {
+            "inc": {
+              "loop_count": 1
+            },
+            "set": {
+              "loop_stage": 2
+            }
+          }
+        },
+        {
+          "text": "震える気持ちを抑え、バスの行く先を見守る",
+          "conditions": "loop_short",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "sa_arrive_2_awake"
+            }
+          ],
+          "effects": {
+            "inc": {
+              "loop_count": 1
+            },
+            "set": {
+              "loop_stage": 3
+            }
+          }
+        }
+      ],
+      "background": "/scenario/bg/bg_tunnel_loop.jpg",
+      "screenEffect": "shock"
+    },
+    "depart_1_sleep": {
+      "id": "depart_1_sleep",
+      "title": "深い眠り",
+      "text": "シートの揺れに身を委ねた瞬間、抗いがたい眠気に呑まれ、意識は深い闇の底へと沈み込んでいった……。\n\nこれで朝まで眠れば、和歌山に着くはずだ。",
+      "choices": [
+        {
+          "text": "深い眠りへ落ちる",
+          "transition": "sleep",
+          "conditions": {
+            "not": "loop_short"
+          },
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "loop_first_wake"
+            }
+          ],
+          "effects": {
+            "inc": {
+              "loop_count": 1
+            },
+            "set": {
+              "loop_stage": 2
+            }
+          }
+        },
+        {
+          "text": "深い眠りへ落ちる",
+          "transition": "sleep",
+          "conditions": "loop_short",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "loop_first_wake"
+            }
+          ],
+          "effects": {
+            "inc": {
+              "loop_count": 1
+            },
+            "set": {
+              "loop_stage": 3
+            }
+          }
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "depart_2": {
+      "id": "depart_2",
+      "title": "浜松SA発（加速するバス）",
+      "text": "出発時刻になり、バスは浜松SAを離れる。しかし走り出してすぐ、あなたの体がシートに強く押し付けられた。\n\n前の周回よりも明らかにスピードが速い。バスは車線変更を繰り返し、周囲の車を次々と強引に追い抜いていく。まるで何かに急かされているかのように、車体は不自然なほど速度を上げ続け、やがて長いトンネルの闇へと突っ込んでいく——。",
+      "onEnter": {
+        "inc": {
+          "loop_count": 1
+        },
+        "set": {
+          "loop_stage": 3
+        }
+      },
+      "choices": [
+        {
+          "text": "シートにしがみつき、行方を見守る",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "sa_arrive_3"
+            }
+          ]
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "depart_3": {
+      "id": "depart_3",
+      "title": "浜松SA発（危険運転）",
+      "text": "出発時刻になると同時に扉が勢いよく閉まり、バスは凄まじい加速で走り出した。エンジンが悲鳴のような高音を上げ、車体がカーブのたびに大きく傾く。\n\n命の危険を感じるほどの荒い運転に、あなたの心臓は激しく鳴り響く。",
+      "onEnter": {
+        "inc": {
+          "loop_count": 1
+        },
+        "set": {
+          "loop_stage": 4
+        }
+      },
+      "check": {
+        "label": "恐怖に耐えて冷静さを保つ",
+        "stat": "calm",
+        "successNext": "depart_3_next",
+        "failNext": "depart_3_next",
+        "failEffects": {
+          "calm": -2
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_in.jpg",
+      "screenEffect": "shake"
+    },
+    "depart_3_next": {
+      "id": "depart_3_next",
+      "title": "闇の向こう",
+      "text": "トンネルの闇に飲み込まれた瞬間、再び重力がふっと抜けるような浮遊感に包まれた……。",
+      "choices": [
+        {
+          "text": "息を呑み、周囲を確かめる",
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "sa_arrive_4"
+            }
+          ]
+        }
+      ],
+      "background": "/scenario/bg/bg_tunnel_loop.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "depart_4": {
+      "id": "depart_4",
+      "title": "浜松SA発（山道への暴走）",
+      "text": "出発時刻になった瞬間、バスは **扉すら閉めずに** 飛び出した！\n\n猛スピードで三重県方面へ入ったところで、前方を2台のトラックが並走して塞いでいる。すると車内に機械音が響いた。\n**『最適なルートに変更します』**\n\nバスは高速道路を強引に降り、一般道から曲がりくねった山道へフルスピードで突入する！ カーブのたびに車内の荷物が左右へ吹き飛ぶ！",
+      "check": {
+        "label": "飛んでくる荷物をかわす",
+        "stat": "athletics",
+        "successNext": "depart_4_after_dodge",
+        "failNext": "depart_4_hit",
+        "failEffects": {
+          "hp": -2
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bus_runaway.jpg"
+    },
+    "depart_4_hit": {
+      "id": "depart_4_hit",
+      "title": "衝撃",
+      "text": "棚から滑り落ちた硬い荷物が肩を直撃し、鋭い痛みが走る！",
+      "choices": [
+        {
+          "text": "体勢を立て直す",
+          "next": "depart_4_after_dodge"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_runaway.jpg",
+      "screenEffect": "shake"
+    },
+    "depart_4_after_dodge": {
+      "id": "depart_4_after_dodge",
+      "title": "正面衝突の瞬間",
+      "text": "ふと、運転席側から小さなカードがあなたの足元へ転がってきた。拾い上げると、それは出発前の乗務員・山田太郎の **社員証** だった。\n\nその直後、バスは狭い山道のトンネルへ突入し、前を走る軽トラックを抜かそうと反対車線へ飛び出す。トンネルの向こうから対向車の強烈なヘッドライトが迫ってくる――逃げ場はない！ ぶつかる、と思った瞬間、世界が白く弾けた。",
+      "onEnter": {
+        "set": {
+          "loop_stage": 5,
+          "route_updated": true
+        },
+        "inc": {
+          "loop_count": 1
+        }
+      },
+      "check": {
+        "label": "死の直前の恐怖に耐える",
+        "stat": "calm",
+        "successNext": "depart_4_end",
+        "failNext": "depart_4_end",
+        "failEffects": {
+          "calm": -2
+        },
+        "successEffects": {
+          "calm": -1
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bus_runaway.jpg"
+    },
+    "depart_4_end": {
+      "id": "depart_4_end",
+      "title": "再びの高速道路",
+      "text": "気づけばバスは再び高速道路を走っていた。すんでのところで衝突は免れたが、さきほどの暴走は明らかに尋常ではない。このまま同じことを繰り返せば、次は無事では済まないかもしれない……。",
+      "extraTexts": [
+        {
+          "conditions": {
+            "not": "has_id_card"
+          },
+          "text": "ふと手元を見ると、先ほど足元から拾い上げた乗務員・山田太郎の **社員証** が、そのまま握りしめられていた。"
+        }
+      ],
+      "choices": [
+        {
+          "text": "浜松SAへ到着する",
+          "setFlags": {
+            "has_id_card": true
+          },
+          "nextByCondition": [
+            {
+              "conditions": {
+                "all": [
+                  "seat_registered",
+                  {
+                    "not": "memory_recovered"
+                  }
+                ]
+              },
+              "next": "memory_fog_check"
+            },
+            {
+              "next": "sa_arrive_5"
+            }
+          ]
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "ending_true": {
+      "id": "ending_true",
+      "title": "静かな発車",
+      "text": "行程表を修正したバスから、「行程表が更新されました」という落ち着いたアナウンスが流れる。\n\n{{departure_time}}、扉が静かに閉まり、バスは滑らかに夜の高速道路へ滑り出した。{{name}}は今度こそ異変が起きないか見届けようとするが、張り詰めていた緊張がほどけ、抗えない心地よい眠気がゆっくりと意識を包んでいく……。",
+      "choices": [
+        {
+          "text": "静かにまぶたを閉じる",
+          "next": "ending_true_2",
+          "transition": "sleep"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg"
+    },
+    "ending_true_2": {
+      "id": "ending_true_2",
+      "title": "夜明けの目覚め",
+      "text": "――次に車の減速する気配を感じて目を覚ましたとき、カーテンの隙間から差し込んでいたのは、まぶしい朝の光だった。\n\n外を見れば、空はすっかり明るくなり、バスは高速道路を降りて一般道を走っている。やがて落ち着いた声色の音声が車内に流れた。\n\n「まもなく和歌山駅に到着いたします。和歌山駅の到着時間は **『{{wakayama_time}}』** になります。どなたさまも、お忘れ物のないようお気をつけください」",
+      "choices": [
+        {
+          "text": "降りる支度をして扉へ向かう",
+          "next": "ending_true_3"
+        }
+      ],
+      "background": "/scenario/bg/bg_true_dawn_bus.jpg"
+    },
+    "ending_true_3": {
+      "id": "ending_true_3",
+      "title": "朝の和歌山駅前",
+      "text": "バスは時間通りに和歌山駅へ到着し、扉が開く。澄んだ冬の朝の空気が頬を撫で、他の乗客たちも何事もなかったかのように荷物を手に降りていく。\n\n朝の和歌山駅前には多くの人々が行き交い、活気にあふれている。振り返ると、青い車体の夜行バスは静かに停まっていた。あの一夜の出来事は夢だったのか、現実だったのか、それとも幻だったのか——。",
+      "rpPrompt": "朝の空気を吸い込み、青い夜行バスを振り返った{{name}}。心の中でどんなひとことを呟いただろうか？",
+      "choices": [
+        {
+          "text": "前を向いて歩き出す",
+          "next": "ending_true_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_true_wakayama.jpg"
+    },
+    "ending_true_final": {
+      "id": "ending_true_final",
+      "title": "夜明けの和歌山へ",
+      "endingType": "true",
+      "text": "時計を見れば、朝8時にはまだ十分な余裕がある。\n\n**「{{reason}}」**——その大切な目的を果たすため、{{name}}は朝の光に満ちた和歌山の街中へと一歩を踏み出した。",
+      "choices": [],
+      "background": "/scenario/bg/bg_true_wakayama.jpg"
+    },
+    "ending_normal": {
+      "id": "ending_normal",
+      "title": "走り去るテールランプ",
+      "text": "{{name}}はバスに戻らず、冷たい夜風の吹く浜松サービスエリアに留まることを選んだ。\n\nやがて{{departure_time}}。扉が閉まり、夜行バスは{{name}}を残して夜の高速道路へと走り去っていく。遠ざかる赤いテールランプが闇に溶けるまで、{{name}}はただ立ち尽くして見送った。",
+      "choices": [
+        {
+          "text": "山あいの夜明けを待つ",
+          "next": "ending_normal_2"
+        }
+      ],
+      "background": "/scenario/bg/bg_normal_taillights.jpg"
+    },
+    "ending_normal_2": {
+      "id": "ending_normal_2",
+      "title": "届かなかった朝8時",
+      "text": "凍える手でスマートフォンの地図を頼りに最寄り駅まで歩き、始発電車を乗り継いだ。\n\nそれでも、**「{{reason}}」** の朝8時には間に合わなかった。疲れ果てて自宅へ戻り、あの夜行バスでの出来事をぼんやりと思い返していた、翌日の夜のことだった——。",
+      "choices": [
+        {
+          "text": "テレビのニュースに目を向ける",
+          "next": "ending_normal_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_normal_morning_train.jpg"
+    },
+    "ending_normal_final": {
+      "id": "ending_normal_final",
+      "title": "翌夜のニュース",
+      "endingType": "normal",
+      "text": "テレビから流れてきたニュースに、{{name}}は息を呑んだ。\n\n> 「昨日未明から行方不明となっていた新宿発・和歌山行きの完全自動運転バスが、愛知県田原市の伊良湖港の海中で発見されました。乗車していた乗客は全員死亡が確認されたとのことです。バスは完全自動運転で運転手はおらず、何らかの理由でルートを外れ、海に転落したものとみられています……」\n\n画面に映し出された青い車体は、間違いなく昨夜乗っていたあのバスだった。あのとき降りるという選択を取らなければ、自分はどうなっていたのか——{{name}}は静かに画面を見つめ続けた。",
+      "rpPrompt": "ニュースを見つめながら、{{name}}はどんな思いを抱いただろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_normal_news.jpg"
+    },
+    "ending_bad_intro": {
+      "id": "ending_bad_intro",
+      "title": "計画外のルート",
+      "text": "出発時刻になった瞬間、バスは扉を開け放ったまま、獣の叫びのような甲高いエンジン音を響かせて飛び出した！\n\n猛スピードで夜の高速道路を突き進み、やがて **浜松いなさJCT** へ差し掛かる。――だが、バスはこれまで辿ってきた新東名の本線には入らなかった。車体を大きく傾け、三ケ日方面へ向かう分岐へと逸れていく。\n\n闇の中を標識が次々と後方へ飛び去っていく。このバスは、明らかにこれまでとは違うルートへ向かっている――。",
+      "rpPrompt": "見覚えのない進路へ逸れた瞬間、{{name}}の胸をよぎった考えや反応はどんなものだっただろうか？",
+      "check": {
+        "label": "この先の道路や進路を思い出す",
+        "stat": "knowledge",
+        "successNext": "ending_bad_deduce_ok",
+        "failNext": "ending_bad_deduce_fail"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bus_runaway.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_deduce_ok": {
+      "id": "ending_bad_deduce_ok",
+      "title": "行き止まりの予感",
+      "text": "頭の中に嫌な予感が広がる――三ケ日から南へ延びる渥美半島道路は工事こそ完了しているものの、まだ開通前で封鎖されている。しかもその先の伊良湖岬から鳥羽へ渡る海上道路は計画段階に過ぎない。もしこのバスがそのルートを辿るのだとすれば、その先は **海** だ！\n\nバスは猛スピードのまま三ケ日JCTの連絡カーブへ差し掛かり、車体を軋ませながらわずかに減速する。――バスを脱出するには絶好の機会だ。",
+      "rpPrompt": "この先の結末を悟った{{name}}。今ここで飛び降りるか、それとも車内に留まるか――どんな覚悟を決めるだろうか？",
+      "choices": [
+        {
+          "text": "カーブで減速した一瞬を狙い、開いた扉から飛び降りる",
+          "next": "ending_bad_early_jump_check"
+        },
+        {
+          "text": "走行中のバスから飛び降りるのは危険すぎる――車内に留まる",
+          "next": "ending_bad_approach"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_runaway.jpg"
+    },
+    "ending_bad_early_jump_check": {
+      "id": "ending_bad_early_jump_check",
+      "title": "路肩への脱出",
+      "text": "大きく車体が傾き、わずかに速度が落ちたその一瞬を逃さず、{{name}}は開いた扉から暗い路肩の草むらへ向かって身を躍らせた！",
+      "check": {
+        "label": "受け身を取って路肩へ飛び降りる",
+        "stat": "athletics",
+        "modifier": -5,
+        "successNext": "ending_bad_early_survive",
+        "failNext": "ending_bad_early_jump_fail",
+        "successEffects": {
+          "hp": -3
+        },
+        "failEffects": {
+          "hp": -3
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bus_runaway.jpg"
+    },
+    "ending_bad_early_survive": {
+      "id": "ending_bad_early_survive",
+      "title": "夜の路肩で",
+      "text": "枯れ草と砂利の斜面に激しく転がり落ち、全身に鈍い痛みと擦り傷が走った。それでも{{name}}は、命からがら道路脇へ逃れることができた。\n\n荒い息をつきながら顔を上げると、青い夜行バスは一度もブレーキを踏むことなく、開通前の新道を塞ぐ封鎖バリケードを蹴散らし、街灯一つ点いていない真っ暗な高規格道路の奥へと走り去っていった――。",
+      "rpPrompt": "間一髪で脱出した{{name}}。闇の向こうへ消えていく赤いテールランプを見送りながら、どんな思いが込み上げただろうか？",
+      "choices": [
+        {
+          "text": "震える手で助けを呼び、やがて朝を迎える",
+          "next": "ending_bad_jump_survive_final",
+          "transition": "sleep"
+        }
+      ],
+      "background": "/scenario/bg/bg_normal_taillights.jpg"
+    },
+    "ending_bad_early_jump_fail": {
+      "id": "ending_bad_early_jump_fail",
+      "title": "逃した好機",
+      "text": "扉の縁へ手を掛けた瞬間、激しい横揺れに足を取られて通路へ叩きつけられた！ 起き上がる間もなくバスは再び猛烈な加速を始め、外へ飛び出すタイミングを失ってしまった――。",
+      "choices": [
+        {
+          "text": "手すりにしがみつき、前を見据える",
+          "next": "ending_bad_approach"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_runaway.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_deduce_fail": {
+      "id": "ending_bad_deduce_fail",
+      "title": "見知らぬ闇へ",
+      "text": "三ケ日方面――この先がどこへ繋がっているのか、激しい揺れと焦りの中でとっさに思い出せない。\n\nやがてバスは高速道路の分岐を抜け、封鎖されていた暗い新道の闇へと突き進んでいく――。",
+      "choices": [
+        {
+          "text": "窓の外を見つめ続ける",
+          "next": "ending_bad_approach"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_runaway.jpg"
+    },
+    "ending_bad_approach": {
+      "id": "ending_bad_approach",
+      "title": "途切れた道の先",
+      "text": "バスは三ケ日JCTの先で「未開通・進入禁止」の封鎖バリケードを轟音とともに蹴散らし、工事完了直前の真新しい渥美半島道路へと突入した。\n\n舗装も白線も仕上がった広い高規格道路には、車が一台たりとも走っていない。信号も障害物もない一直線の闇の中、バスは **時速150キロ** まで一気に加速した。運転席の速度計はレッドゾーンを振り切っており、耳を劈くような異常なエンジン音が車内いっぱいに鳴り響く。開いた扉の外は轟音とともに吹き荒れる暴風と漆黒の闇――この速度で飛び降りれば間違いなく即死する。非常停止ボタンもブレーキも一切反応しないまま、悪夢のような暴走は続いた。\n\nやがて半島の突端へ達した瞬間、完成していたはずの新道は唐突に途切れた。車体が大きく跳ね上がり、終端の仮設柵を突き破った先で、突然視界が開ける。左右と前方に、**漆黒の海** が迫ってくる。その先には道はない――このままでは海へ突っ込む！",
+      "check": {
+        "label": "死の確信に抗う",
+        "stat": "calm",
+        "successNext": "ending_bad_choice",
+        "failNext": "ending_bad_choice",
+        "failEffects": {
+          "calm": -2
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_pier.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_choice": {
+      "id": "ending_bad_choice",
+      "title": "伊良湖港の桟橋",
+      "text": "新道の終端からそのまま伊良湖港の進入禁止バリケードを突破し、バスは桟橋へとなだれ込んだ。――岸壁沿いの急カーブで車体が大きく軋み、一瞬だけわずかに速度が落ちる。開いたままの扉から凍りつくような海風が吹き込んでくる。これが最後のチャンスだ！",
+      "choices": [
+        {
+          "text": "開いた扉から決死の覚悟で飛び降りる",
+          "next": "ending_bad_jump_check"
+        },
+        {
+          "text": "動くことができず、そのまま座席にしがみつく",
+          "next": "ending_bad_sink"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_pier.jpg"
+    },
+    "ending_bad_jump_check": {
+      "id": "ending_bad_jump_check",
+      "title": "決死の飛び降り",
+      "text": "一瞬の減速を狙い、あなたは開いた扉から桟橋へ身を躍らせた！",
+      "check": {
+        "label": "受け身を取って飛び降りる",
+        "stat": "athletics",
+        "modifier": -15,
+        "successNext": "ending_bad_jump_survive",
+        "failNext": "ending_bad_sink",
+        "successEffects": {
+          "hp": -5
+        },
+        "failEffects": {
+          "hp": -8
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_pier.jpg"
+    },
+    "ending_bad_jump_survive": {
+      "id": "ending_bad_jump_survive",
+      "title": "桟橋の上へ",
+      "text": "固いアスファルトに激しく叩きつけられ、全身に焼けつくような痛みが走った。それでも{{name}}は、辛うじて桟橋の上に留まった。\n\n荒い息をつきながら顔を上げた瞬間、視界の先で夜行バスが桟橋の端を飛び出すのが見えた。",
+      "choices": [
+        {
+          "text": "海のほうを見つめる",
+          "next": "ending_bad_jump_survive_2"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_splash_pier.jpg"
+    },
+    "ending_bad_jump_survive_2": {
+      "id": "ending_bad_jump_survive_2",
+      "title": "呑み込まれる車体",
+      "text": "轟音とともに高い水柱が上がり、巨大な車体は漆黒の冬海へ呑み込まれていった。やがて水面には白い泡と暗い波紋だけが残り、凍える海風が吹き抜ける。\n\n重傷を負いながらも、{{name}}は一命を取り留めた。遠くから救急車のサイレンが近づいてくるのを聞きながら、{{name}}は震える手で自分の胸を押さえた。",
+      "rpPrompt": "九死に一生を得た{{name}}。凍える桟橋の上で、何が頭をよぎっただろうか？",
+      "choices": [
+        {
+          "text": "やがて意識が遠のき、朝を迎える",
+          "next": "ending_bad_jump_survive_final",
+          "transition": "sleep"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_splash_pier.jpg"
+    },
+    "ending_bad_jump_survive_final": {
+      "id": "ending_bad_jump_survive_final",
+      "title": "九死に一生",
+      "endingType": "bitter",
+      "text": "病院のベッドで目を覚ましたとき、すでに **「{{reason}}」** の朝8時は過ぎていた。\n\nそれでも命は助かった。完全自動運転バスが海へ転落したというニュースを病室で聞きながら、{{name}}は自分が生き残った奇跡と、あの長い夜の記憶を静かに噛み締めていた。",
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_hospital.jpg",
+      "endingLabel": "BITTER END — 九死に一生"
+    },
+    "ending_bad_sink": {
+      "id": "ending_bad_sink",
+      "title": "海への突入",
+      "text": "――桟橋の端を越え、バスは闇と波の待つ海へと身を投げ出した。\n\n一瞬の無重力のあと、轟音とともに水面を打ち砕き、バスは氷のような海へ突入する。開いたままの扉から、刃のように冷たい海水が一気に車内へ雪崩れ込んでくる。",
+      "choices": [
+        {
+          "text": "息を止めてもがく",
+          "next": "ending_bad_sink_2"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_underwater.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_bad_sink_2": {
+      "id": "ending_bad_sink_2",
+      "title": "沈みゆく暗黒",
+      "text": "全身を締め付ける寒気と水圧が襲いかかり、息を吸う間もなく視界は泡と暗黒に覆われていく。バスは水中で抗うこともなく、ゆっくりと海底へ沈んでいく。\n\n聞こえるのは乗客たちのくぐもった叫びと、どこか遠く水底から響くような低い唸り声。それが海そのものの声なのか、あるいは別の何かが水底から呼んでいるのかは分からない。",
+      "choices": [
+        {
+          "text": "冷たい闇に呑まれていく",
+          "next": "ending_bad_sink_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_underwater.jpg"
+    },
+    "ending_bad_sink_final": {
+      "id": "ending_bad_sink_final",
+      "title": "漆黒の海へ",
+      "endingType": "bad",
+      "text": "真冬の水は容赦なく体温を奪い、手足から次第に感覚が消えていく。やがて{{name}}の意識も、他の乗客たちと同じ底知れぬ暗黒と、永遠に届かぬ水面の彼方へと引きずり込まれていった……。",
+      "rpPrompt": "暗闇へ沈みゆく最後の瞬間、{{name}}の脳裏に浮かんだのは誰の顔、あるいはどんな景色だったろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_bad_underwater.jpg"
+    },
+    "loop_first_wake": {
+      "id": "loop_first_wake",
+      "title": "減速の気配",
+      "text": "どれくらい眠っていたのだろう。\n\nふと、車体がゆっくりと減速する気配に、{{name}}は目を覚ました。カーテンの隙間から覗く外はまだ暗い。――もう和歌山に着いたのか、それとも別の休憩場所だろうか。\n\nそう思った瞬間、車内のスピーカーから、聞き覚えのある落ち着いた合成音声が流れた。\n\n**「浜松サービスエリアに到着いたしました。{{break_minutes}}分の休憩の後、『{{departure_time}}』に発車いたします。お時間までにバスへお戻りください」**",
+      "choices": [
+        {
+          "text": "……え？ 窓の外とスマホの時計を確認する",
+          "next": "sa_arrive_2"
+        }
+      ],
+      "background": "/scenario/bg/bus_in.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "sa_arrive_2_awake": {
+      "id": "sa_arrive_2_awake",
+      "title": "再びの浜松SA",
+      "text": "やがてバスは減速し、聞き覚えのある落ち着いた合成音声が車内に響いた。\n\n「浜松サービスエリアに到着いたしました。{{break_minutes}}分の休憩の後、**『{{departure_time}}』** に発車いたします。お時間までにバスへお戻りください」\n\n窓の外には、さっき出発したばかりの浜松サービスエリア。時計も再び **『{{arrival_time}}』** を指し、他の乗客たちは何事もなかったかのように次々と降りていく。やはり見間違いではなかった。",
+      "rpPrompt": "あり得ない光景を目の当たりにした瞬間、{{name}}の口からこぼれた言葉や感情はどんなものだったろうか？",
+      "onEnter": {
+        "set": {
+          "timer": 0,
+          "in_sa_break": true,
+          "talked_man_this_loop": false,
+          "loop_realized": true
+        }
+      },
+      "check": {
+        "label": "異常事態に冷静さを保つ",
+        "stat": "calm",
+        "successNext": "sa_arrive_2_calm",
+        "failNext": "sa_arrive_2_panic",
+        "failEffects": {
+          "calm": -2
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "sa_breathe": {
+      "id": "sa_breathe",
+      "title": "一息つく",
+      "text": "冷たい夜気を胸いっぱいに吸い込み、ゆっくりと吐き出す。高鳴っていた鼓動が少しだけ静まり、思考の輪郭が戻ってきた。\n\n（冷静さが少し回復した）",
+      "onEnter": {
+        "inc": {
+          "timer": 5
+        },
+        "calm": 2
+      },
+      "choices": [
+        {
+          "text": "休憩メニューへ戻る",
+          "next": "sa_hub"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg"
+    },
+    "bus_center_chat": {
+      "id": "bus_center_chat",
+      "title": "窓口係員との会話",
+      "text": "",
+      "chat": {
+        "npcId": "clerk",
+        "npcName": "窓口係員",
+        "returnNext": "bus_stop0",
+        "returnLabel": "礼を言ってバス乗り場へ向かう",
+        "maxTurns": 3,
+        "maxTurnsMessage": "⏱️ バスの出発時刻が近づいてきた。そろそろ礼を言って乗り場へ向かわなければ。",
+        "flirtEndNext": "ending_flirt_clerk",
+        "flirtEndLabel": "しまった、バス乗り場へ走る！",
+        "flirtEndMessage": "⏱️ 窓口での会話に夢中になりすぎた！ 案内板の「和歌山行き」の表示がすでに消えている……！"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_center.jpg",
+      "characterImage": "/scenario/char/clerk.png",
+      "characterAlt": "新宿バスセンターの窓口係員"
+    },
+    "bus_stop_staff_chat": {
+      "id": "bus_stop_staff_chat",
+      "title": "乗務員との会話",
+      "text": "",
+      "chat": {
+        "npcId": "staff_yamada",
+        "npcName": "乗務員",
+        "returnNext": "bus_stop0",
+        "returnLabel": "車内へ乗り込む",
+        "maxTurns": 3,
+        "maxTurnsMessage": "⏱️ そろそろ出発時刻が近づいている。乗務員に促され、車内へ乗り込むことにした。",
+        "onFinishFlag": "staff_chat_done"
+      },
+      "choices": [],
+      "background": "/scenario/bg/bus_stop.jpg",
+      "characterImage": "/scenario/char/staff_yamada.png",
+      "characterAlt": "乗務員"
+    },
+    "bus_seat_check": {
+      "id": "bus_seat_check",
+      "title": "自席（1-C）のまわり",
+      "text": "自分の座席（1-C）のポケットを確認すると、ブランケットと一緒に1枚のチラシが挟まれていた。\n\nチラシには『**南紀交通アプリ配信中！** 標準ダイヤの確認や発車リマインダー通知など便利な機能満載！』という案内とQRコードが印刷されている。",
+      "onEnter": {
+        "inc": {
+          "timer": 5
+        }
+      },
+      "choices": [
+        {
+          "text": "スマホに南紀交通アプリを入れてみる",
+          "next": "bus_inside_hub",
+          "setFlags": {
+            "installed_app": true
+          }
+        },
+        {
+          "text": "チラシを戻して車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_bus_seat.jpg"
+    },
+    "cargo_destroy_confirm": {
+      "id": "cargo_destroy_confirm",
+      "title": "装置の破壊",
+      "text": "貨物室の奥で、青白い光を脈打たせながら静かに駆動し続ける異質な装置。太い配線が車体の中枢へと伸びている。\n\n傍らには重たい非常用ハンマーと金属製の輪止めが置かれている。これを叩き壊せば、この得体の知れない装置を止められるかもしれない——。",
+      "rpPrompt": "得体の知れない装置を前に、{{name}}は何を思い、決断を下すだろうか？",
+      "choices": [
+        {
+          "text": "非常用ハンマーを握り、装置の破壊を試みる（5分）",
+          "next": "cargo_destroy_check",
+          "effects": {
+            "inc": {
+              "timer": 5
+            }
+          }
+        },
+        {
+          "text": "やめておく（車内探索へ戻る）",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_device.jpg"
+    },
+    "cargo_destroy_check": {
+      "id": "cargo_destroy_check",
+      "title": "中枢部への一撃",
+      "text": "頑丈な金属の外殻は簡単には壊れそうにない。{{name}}は中枢へ繋がる太い配線と筐体の継ぎ目を狙い、渾身の力で非常用ハンマーを叩き込んだ！",
+      "check": {
+        "label": "装置の外殻と配線を破壊する",
+        "stat": "athletics",
+        "successNext": "ending_destroy_1",
+        "failNext": "cargo_destroy_fail",
+        "failEffects": {
+          "hp": -1
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_cargo_device.jpg"
+    },
+    "cargo_destroy_fail": {
+      "id": "cargo_destroy_fail",
+      "title": "頑丈な筐体",
+      "text": "鈍い金属音が響き、強い反動が手首へ返ってくる。外殻に深い傷はついたが、装置はまだ青白い光を保ったまま動き続けている。",
+      "choices": [
+        {
+          "text": "もう一度力を込めて叩き割る（5分）",
+          "next": "cargo_destroy_check",
+          "effects": {
+            "inc": {
+              "timer": 5
+            }
+          },
+          "minEffectiveRem": 10
+        },
+        {
+          "text": "諦めて車内探索へ戻る",
+          "next": "bus_inside_hub"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_device.jpg"
+    },
+    "ending_destroy_1": {
+      "id": "ending_destroy_1",
+      "title": "沈黙する車体",
+      "text": "二度、三度と渾身の力で叩き込んだ瞬間——鈍い破断音とともに金属の外殻が割れ、鋭い火花と甲高い電子音が暗い貨物室に弾けた！\n\n青白く脈打っていた駆動光がふっと途絶え、連動するようにバスの車内灯、前方の操作用ディスプレイ、空調の低い唸りまでもが一斉に消え落ちる。完全自動運転バスは完全に沈黙した。\n\n割れた外殻の奥から露わになったのは、電子基板でもバッテリーでもない——金属とも鉱石ともつかない、**不自然な幾何学模様を刻んだ異質な核（コア）** だった。",
+      "onEnter": {
+        "set": {
+          "in_sa_break": false
+        }
+      },
+      "choices": [
+        {
+          "text": "息を呑んでその核を見つめる",
+          "next": "ending_destroy_2"
+        }
+      ],
+      "background": "/scenario/bg/bg_cargo_device.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_destroy_2": {
+      "id": "ending_destroy_2",
+      "title": "裂ける空間",
+      "text": "だが、息を呑んだのも束の間——わずか数秒後、バスのすぐ脇の空間が低い空気の振動とともに青白くぐにゃりと歪み、**虚空に楕円形の裂け目** が開く。\n\n裂け目の向こう側から音もなく姿を現したのは、人間ではなかった。\n\n皺の寄った巨大な円錐形の胴体に、先端にハサミやラッパ状の器官を備えた太い触肢を幾本も伸ばした、**およそこの世のものとは思えない異形の存在** が、夜のサービスエリアに静かに佇んでいた。",
+      "check": {
+        "label": "異形の存在を前に正気を保つ",
+        "stat": "calm",
+        "successNext": "ending_destroy_3_ok",
+        "failNext": "ending_destroy_3_fail",
+        "successEffects": {
+          "calm": -1
+        },
+        "failEffects": {
+          "calm": -3
+        }
+      },
+      "choices": [],
+      "background": "/scenario/bg/bg_destroy_yithian.jpg",
+      "screenEffect": "loop-glitch"
+    },
+    "ending_destroy_3_ok": {
+      "id": "ending_destroy_3_ok",
+      "title": "淡々とした回収",
+      "text": "全身に氷を流し込まれたような戦慄が走ったが、{{name}}は必死に息を殺してその場に踏みとどまった。\n\n異形はこちらへ敵意を向けるでもなく、ただ冷たく整然とした動きで貨物室の奥へ触肢を伸ばすと、割れた外殻の中から **破損した核（コア）だけを正確に抜き取った**。\n\n回収を終えた瞬間、先端の器官がわずかに{{name}}のほうへ向く。頭の中に薄い霧がかかるような奇妙な感覚が一瞬だけ走り——異形はそのまま空間の裂け目へと引き返し、虚空の裂け目は音もなく閉じて消え去った。",
+      "choices": [
+        {
+          "text": "残されたバスを見上げる",
+          "next": "ending_destroy_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_destroy_yithian.jpg",
+      "screenEffect": "shock"
+    },
+    "ending_destroy_3_fail": {
+      "id": "ending_destroy_3_fail",
+      "title": "凍りつく意識",
+      "text": "人智を超えた異質さに意識が真っ白になり、{{name}}はその場で膝から崩れ落ちて身動きが取れなくなった。\n\n震える視界の目の前で、異形は冷たく整然とした動きで貨物室の奥へ触肢を伸ばすと、割れた外殻の中から **破損した核（コア）だけを正確に抜き取る**。\n\n回収を終えた瞬間、先端の器官がわずかに{{name}}のほうへ向く。頭の中に濃い霧がかかるような奇妙な感覚が一瞬だけ走り——異形はそのまま空間の裂け目へと引き返し、虚空の裂け目は音もなく閉じて消え去った。",
+      "choices": [
+        {
+          "text": "震える足で立ち上がり、バスを見上げる",
+          "next": "ending_destroy_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_destroy_yithian.jpg",
+      "screenEffect": "shock"
+    },
+    "ending_destroy_final": {
+      "id": "ending_destroy_final",
+      "title": "動かないバスと、裂け目の記憶",
+      "endingType": "another",
+      "endingLabel": "ANOTHER END — 運行停止・異界の回収",
+      "text": "貨物室に残されたのは、中枢を抜き取られてぽっかりと空いた焦げた金属フレームと、二度と動かない巨大なバスだけだった。\n\nやがて出発時刻を過ぎても発車しない車内で、眠っていた乗客たちが次々と目を覚まし、「故障か？」「動かないのか？」とざわめき始める。代替バスの手配を待つうち、すでに **「{{reason}}」** の朝8時までに和歌山駅へ到着することは不可能になっていた。\n\nあの選択が正しかったのかどうかは、誰にも分からない。周囲にはただの「自動運転バスのシステム故障」としか扱われないその裏側で、{{name}}の脳裏には今も、暗闇に裂けた青白い空間の向こうから壊れた核を取り戻しに現れた **人ならざる何者かの姿** が焼き付いて離れない。",
+      "rpPrompt": "動かなくなったバスとざわめく乗客たちを眺めながら、{{name}}は自分の選択と、あの異形の存在について何を思っただろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_destroy_stopped.jpg"
+    },
+    "madness_collapse": {
+      "id": "madness_collapse",
+      "title": "崩れ落ちる理性",
+      "text": "――ぷつり、と頭の中で何かが切れる音がした。\n\n繰り返される悪夢、理解を超えた異常、積み重なった恐怖がついに限界を超える。{{name}}の思考は真っ白に塗りつぶされ、激しい過呼吸と震えに襲われてその場から一歩も動けなくなった。\n\nどれだけの時間が過ぎたのかも分からない。やがて無人のまま扉を閉めたバスは、獣の叫びのような甲高いエンジン音を響かせて夜の闇へ飛び出し――抗う力さえ失った{{name}}を乗せたまま、封鎖された桟橋の果てへと突き進んでいく。",
+      "onEnter": {
+        "set": {
+          "in_sa_break": false
+        }
+      },
+      "choices": [
+        {
+          "text": "凍りついたまま、迫りくる漆黒の海を見つめる",
+          "next": "ending_bad_sink"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_pier.jpg",
+      "screenEffect": "shock"
+    },
+    "madness_bad_pier": {
+      "id": "madness_bad_pier",
+      "title": "凍りつく理性",
+      "text": "迫りくる漆黒の海を前に、{{name}}の理性がついに限界を超えた。\n\n激しい恐怖と混乱に呑まれ、手足は鉛のように固まって一歩も動かせない。開いた扉から吹き込む凍える海風の中、飛び降りるどころか声さえ上げられず、バスは進入禁止のバリケードを蹴散らして桟橋の端へと突き進んでいく――。",
+      "onEnter": {
+        "set": {
+          "in_sa_break": false
+        }
+      },
+      "choices": [
+        {
+          "text": "抗うこともできず、そのまま座席に釘付けになる",
+          "next": "ending_bad_sink"
+        }
+      ],
+      "background": "/scenario/bg/bg_bad_pier.jpg",
+      "screenEffect": "shock"
+    },
+    "ending_flirt_clerk": {
+      "id": "ending_flirt_clerk",
+      "title": "夢中になりすぎた代償",
+      "text": "窓口のお姉さんとの会話にすっかり夢中になり、気づけばカウンターの時計はバスの出発時刻をとうに過ぎていた。\n\n「あっ、すみません！ 私もつい話し込んでしまって……！」と慌てる係員に手を振り、{{name}}はチケットを握りしめて乗り場へと全力疾走する。",
+      "choices": [
+        {
+          "text": "息を切らしてバス乗り場へ飛び込む",
+          "next": "ending_flirt_clerk_2"
+        }
+      ],
+      "background": "/scenario/bg/bus_center.jpg",
+      "characterImage": "/scenario/char/clerk.png",
+      "characterAlt": "新宿バスセンターの窓口係員"
+    },
+    "ending_flirt_clerk_2": {
+      "id": "ending_flirt_clerk_2",
+      "title": "空っぽの乗り場",
+      "text": "乗り場にたどり着いたとき、そこに青い夜行バスの姿はすでになかった。残っていたのは冷たい夜風と、出発済みを告げる無情な電光表示だけ。\n\nすでに終電も他の便もなく、**「{{reason}}」** の朝8時までに和歌山駅へ向かう手段は完全に絶たれてしまった。トボトボと帰宅し、少しの後悔とともにテレビをつけた、翌日の夜のことだった——。",
+      "choices": [
+        {
+          "text": "テレビのニュースに目を向ける",
+          "next": "ending_flirt_clerk_final"
+        }
+      ],
+      "background": "/scenario/bg/bus_stop.jpg"
+    },
+    "ending_flirt_clerk_final": {
+      "id": "ending_flirt_clerk_final",
+      "title": "思わぬ命拾い？",
+      "endingType": "normal",
+      "endingLabel": "NORMAL END — 恋は盲目（乗り遅れ）",
+      "text": "テレビから流れてきたニュースに、{{name}}は言葉を失った。\n\n> 「昨日未明から行方不明となっていた新宿発・和歌山行きの完全自動運転バスが、愛知県田原市の伊良湖港の海中で発見されました。乗車していた乗客は全員死亡が確認されたとのことです……」\n\n映し出された青い車体は、間違いなく昨夜乗り遅れたあのバスだった。大切な予定には間に合わなかったが、あのお姉さんに夢中になって乗り遅れていなければ、今ごろ自分はどうなっていたのか——{{name}}はなんとも言えない複雑な気持ちで画面を見つめ続けた。",
+      "rpPrompt": "思わぬ形で難を逃れた{{name}}。画面を見つめながら、胸の内で何を呟いただろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_normal_news.jpg"
+    },
+    "ending_flirt_man": {
+      "id": "ending_flirt_man",
+      "title": "響き渡る通報",
+      "text": "怯え切った男性の叫び声を聞きつけ、サービスエリアの施設警備員が懐中電灯を照らしながら駆け寄ってきた。\n\n「ちょっとお客様、こちらでお話を伺えますか！」\n\n誤解を解こうとする間もなく、{{name}}は事務所の脇へ案内され、丁寧かつ非常に厳重な事情聴取を受ける羽目になってしまった。",
+      "onEnter": {
+        "set": {
+          "in_sa_break": false
+        }
+      },
+      "choices": [
+        {
+          "text": "必死に弁明しながら事情聴取を受ける",
+          "next": "ending_flirt_man_2"
+        }
+      ],
+      "background": "/scenario/bg/service_area.jpg",
+      "screenEffect": "shake"
+    },
+    "ending_flirt_man_2": {
+      "id": "ending_flirt_man_2",
+      "title": "置いていかれた夜",
+      "text": "ようやく誤解（？）が解けて解放されたときには、すでに **{{departure_time}}** をとうに過ぎていた。駐車場を見れば、乗るはずだった青い夜行バスは{{name}}を残して夜の高速道路へと走り去ったあと。\n\n始発電車を乗り継いでも **「{{reason}}」** の朝8時には間に合わず、深い後悔と気まずさを抱えて帰宅した翌日の夜のことだった——。",
+      "choices": [
+        {
+          "text": "テレビのニュースに目を向ける",
+          "next": "ending_flirt_man_final"
+        }
+      ],
+      "background": "/scenario/bg/bg_normal_taillights.jpg"
+    },
+    "ending_flirt_man_final": {
+      "id": "ending_flirt_man_final",
+      "title": "事情聴取の果てに",
+      "endingType": "normal",
+      "endingLabel": "NORMAL END — 事情聴取の果てに",
+      "text": "テレビから流れてきたニュースに、{{name}}は息を呑んだ。\n\n> 「昨日未明から行方不明となっていた新宿発・和歌山行きの完全自動運転バスが、愛知県田原市の伊良湖港の海中で発見されました。乗車していた乗客は全員死亡が確認されたとのことです……」\n\n画面に映し出された青い車体は、昨夜浜松サービスエリアで自分を置いていったあのバスだった。まさか喫煙所の男性に本気で怖がられて警備員に事情聴取された結果、バスに乗れずに助かることになるとは——{{name}}は言葉にならない複雑な感情を抱えたまま、テレビの画面を見つめ続けた。",
+      "rpPrompt": "とんでもない経緯で朝を迎えた{{name}}。ニュースを見ながら、何を思っただろうか？",
+      "choices": [],
+      "background": "/scenario/bg/bg_normal_news.jpg"
+    }
+  }
+}

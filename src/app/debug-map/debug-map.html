@@ -1,0 +1,370 @@
+<div class="debug-shell">
+  <!-- トップバー -->
+  <header class="debug-header">
+    <div class="header-title">
+      <h1>🧭 シナリオ分岐マップ ＆ デバッグコンソール</h1>
+      <span class="subtitle">
+        全 {{ totalPassageCount }} シーン（表示中 {{ visiblePassageCount }}）／ クリックで詳細確認・ワンクリックで任意シーンへジャンプ
+      </span>
+    </div>
+    <div class="header-actions">
+      <span class="status-toast" *ngIf="statusMessage">{{ statusMessage }}</span>
+      <button type="button" class="btn-secondary" (click)="syncFromStorage()">↻ 状態を再読込</button>
+      <button type="button" class="btn-danger" (click)="resetAllState()">🗑️ 全リセット</button>
+      <a class="btn-primary" routerLink="/">▶ ゲーム本編へ戻る</a>
+    </div>
+  </header>
+
+  <!-- クイック検証プリセット -->
+  <section class="preset-strip">
+    <div class="preset-strip-label">⚡ クイック検証ジャンプ（状態セット＋即ワープ）</div>
+    <div class="preset-grid">
+      <button
+        type="button"
+        class="preset-btn"
+        *ngFor="let preset of presets"
+        (click)="applyPresetAndJump(preset)"
+        [title]="preset.description"
+      >
+        <span class="preset-icon">{{ preset.icon }}</span>
+        <span class="preset-text">
+          <strong>{{ preset.label }}</strong>
+          <small>{{ preset.description }}</small>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <div class="debug-body" *ngIf="!loadError">
+    <!-- 左サイドバー：状態エディタ ＋ 選択シーン詳細 -->
+    <aside class="debug-sidebar">
+      <!-- 選択中シーンの詳細インスペクター -->
+      <section class="panel inspector-panel" *ngIf="selectedPassage as sp">
+        <div class="panel-head">
+          <h2>🔍 シーン詳細</h2>
+          <button type="button" class="btn-jump-sm" (click)="jumpToPassage(sp.id)">
+            ▶ ここへジャンプ
+          </button>
+        </div>
+
+        <div class="inspector-meta">
+          <code class="id-badge">{{ sp.id }}</code>
+          <span class="badge end-true" *ngIf="sp.endingType === 'true'">TRUE END</span>
+          <span class="badge end-normal" *ngIf="sp.endingType === 'normal'">NORMAL END</span>
+          <span class="badge end-another" *ngIf="sp.endingType === 'another'">ANOTHER END</span>
+          <span class="badge end-bitter" *ngIf="sp.endingType === 'bitter'">BITTER END</span>
+          <span class="badge end-bad" *ngIf="sp.endingType === 'bad'">BAD END</span>
+          <span class="badge calm-delta" *ngIf="getCalmDeltaLabel(sp) as cd">🧠 {{ cd }}</span>
+          <span class="badge fx" *ngIf="sp.screenEffect">FX: {{ sp.screenEffect }}</span>
+          <span class="badge chat" *ngIf="sp.chat">💬 {{ sp.chat.npcName }}</span>
+        </div>
+
+        <h3 class="inspector-title">{{ sp.title || '(タイトルなし)' }}</h3>
+        <div class="inspector-ending-label" *ngIf="sp.endingLabel">{{ sp.endingLabel }}</div>
+
+        <div class="inspector-block" *ngIf="sp.onEnter">
+          <div class="block-label">onEnter（入場時効果）</div>
+          <div class="mono-box">{{ formatOnEnter(sp.onEnter) }}</div>
+        </div>
+
+        <div class="inspector-block" *ngIf="sp.check">
+          <div class="block-label">🎲 ダイス判定（{{ sp.check.stat }}）</div>
+          <div class="check-box">
+            <div><strong>{{ sp.check.label }}</strong></div>
+            <div class="check-links">
+              <button type="button" class="edge-pill ok" (click)="selectPassage(sp.check.successNext, true)">
+                ✓ 成功 → {{ sp.check.successNext }}
+              </button>
+              <button type="button" class="edge-pill fail" (click)="selectPassage(sp.check.failNext, true)">
+                ✕ 失敗 → {{ sp.check.failNext }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-block">
+          <div class="block-label">遷移先（OUT: {{ getEdgesOut(sp.id).length }}）</div>
+          <div class="edge-list" *ngIf="getEdgesOut(sp.id).length > 0; else noOut">
+            <div class="edge-row" *ngFor="let e of getEdgesOut(sp.id)">
+              <span class="edge-kind" [ngClass]="'k-' + e.kind">{{ e.kind }}</span>
+              <span class="edge-label">
+                {{ e.label }}
+                <small class="edge-cond" *ngIf="e.conditionText">[条件: {{ e.conditionText }}]</small>
+                <small class="edge-time" *ngIf="e.timeCost">(-{{ e.timeCost }}分)</small>
+              </span>
+              <button
+                type="button"
+                class="edge-target-btn"
+                *ngIf="e.to"
+                (click)="selectPassage(e.to, true)"
+              >
+                → {{ e.to }}
+              </button>
+            </div>
+          </div>
+          <ng-template #noOut><div class="muted">遷移先なし（終端シーン）</div></ng-template>
+        </div>
+
+        <div class="inspector-block">
+          <div class="block-label">遷移元（IN: {{ getEdgesIn(sp.id).length }}）</div>
+          <div class="in-list" *ngIf="getEdgesIn(sp.id).length > 0; else noIn">
+            <button
+              type="button"
+              class="in-chip"
+              *ngFor="let inc of getEdgesIn(sp.id)"
+              (click)="selectPassage(inc.from, true)"
+              [title]="inc.label"
+            >
+              ← {{ inc.from }}
+            </button>
+          </div>
+          <ng-template #noIn><div class="muted">遷移元なし（開始地点）</div></ng-template>
+        </div>
+
+        <div class="inspector-block">
+          <div class="block-label">本文テキスト</div>
+          <pre class="text-preview">{{ sp.text || '(チャット専用シーン)' }}</pre>
+        </div>
+
+        <div class="inspector-block" *ngIf="sp.extraTexts?.length">
+          <div class="block-label">条件付き追加テキスト</div>
+          <div class="extra-item" *ngFor="let ex of sp.extraTexts">
+            <div class="extra-cond">条件: {{ formatCondition(ex.conditions) }}</div>
+            <pre class="text-preview">{{ ex.text }}</pre>
+          </div>
+        </div>
+
+        <div class="inspector-block" *ngIf="sp.rpPrompt">
+          <div class="block-label">RPプロンプト</div>
+          <div class="rp-box">{{ sp.rpPrompt }}</div>
+        </div>
+      </section>
+
+      <!-- フラグ・ステータス手動編集パネル -->
+      <section class="panel state-panel">
+        <div class="panel-head">
+          <h2>🎛️ 状態・フラグ操作</h2>
+          <button type="button" class="btn-save-sm" (click)="saveCurrentEdits()">💾 保存</button>
+        </div>
+
+        <div class="current-pos">
+          現在の保存シーン: <code>{{ currentSavedId || 'なし' }}</code>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            <span>主人公名</span>
+            <input type="text" [(ngModel)]="character.name" />
+          </label>
+          <label>
+            <span>向かう理由</span>
+            <input type="text" [(ngModel)]="character.reason" />
+          </label>
+          <label>
+            <span>体力 (HP)</span>
+            <input type="number" min="0" [max]="character.maxHp" [(ngModel)]="character.hp" />
+          </label>
+          <label>
+            <span>冷静さ (Calm)</span>
+            <input type="number" min="0" [max]="character.maxCalm" [(ngModel)]="character.calm" />
+          </label>
+          <label>
+            <span>周回数 (loop_count)</span>
+            <input
+              type="number"
+              min="0"
+              max="10"
+              [ngModel]="getNumericFlag('loop_count', 0)"
+              (ngModelChange)="setNumericFlag('loop_count', $event)"
+            />
+          </label>
+          <label>
+            <span>進行段階 (loop_stage)</span>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              [ngModel]="getNumericFlag('loop_stage', 0)"
+              (ngModelChange)="setNumericFlag('loop_stage', $event)"
+            />
+          </label>
+          <label>
+            <span>経過時間 (timer分)</span>
+            <input
+              type="number"
+              min="0"
+              max="60"
+              [ngModel]="getNumericFlag('timer', 0)"
+              (ngModelChange)="setNumericFlag('timer', $event)"
+            />
+          </label>
+        </div>
+
+        <div class="flag-checks">
+          <label class="flag-item" *ngFor="let f of boolFlagDefs">
+            <input
+              type="checkbox"
+              [checked]="!!flags[f.key]"
+              (change)="toggleBoolFlag(f.key)"
+            />
+            <span>{{ f.label }}</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 右メインエリア：検索・フェーズ目次・分岐カードマップ -->
+    <main class="debug-main">
+      <!-- 検索・フィルタバー -->
+      <div class="filter-bar">
+        <input
+          type="search"
+          class="search-input"
+          [(ngModel)]="searchQuery"
+          placeholder="シーンID・タイトル・本文・選択肢をキーワード検索..."
+        />
+        <div class="filter-chips">
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'all'"
+            (click)="activeFilter = 'all'"
+          >
+            すべて
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'check'"
+            (click)="activeFilter = 'check'"
+          >
+            🎲 判定あり
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'ending'"
+            (click)="activeFilter = 'ending'"
+          >
+            🏁 エンディング
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'chat'"
+            (click)="activeFilter = 'chat'"
+          >
+            💬 会話
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'modal'"
+            (click)="activeFilter = 'modal'"
+          >
+            📱 モーダル
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="activeFilter === 'effect'"
+            (click)="activeFilter = 'effect'"
+          >
+            ✨ 画面演出
+          </button>
+        </div>
+      </div>
+
+      <!-- フェーズ目次 -->
+      <nav class="phase-toc">
+        <button
+          type="button"
+          class="toc-btn"
+          *ngFor="let g of filteredPhaseGroups"
+          [ngClass]="'accent-' + g.accent"
+          (click)="scrollToPhase(g.id)"
+        >
+          {{ g.title }} <span class="toc-count">{{ g.passages.length }}</span>
+        </button>
+      </nav>
+
+      <!-- フェーズ別カード一覧 -->
+      <section
+        class="phase-section"
+        *ngFor="let group of filteredPhaseGroups"
+        [id]="'phase-' + group.id"
+        [ngClass]="'phase-' + group.accent"
+      >
+        <div class="phase-head">
+          <div>
+            <h2>{{ group.title }} <span class="count-pill">{{ group.passages.length }}</span></h2>
+            <p>{{ group.subtitle }}</p>
+          </div>
+        </div>
+
+        <div class="node-grid">
+          <article
+            class="node-card"
+            *ngFor="let p of group.passages"
+            [id]="'node-' + p.id"
+            [class.selected]="selectedId === p.id"
+            [class.current-saved]="currentSavedId === p.id"
+            (click)="selectPassage(p.id)"
+          >
+            <div class="node-top">
+              <code class="node-id">{{ p.id }}</code>
+              <div class="node-badges">
+                <span class="mini-badge saved" *ngIf="currentSavedId === p.id">現在地</span>
+                <span class="mini-badge check" *ngIf="p.check">🎲 {{ p.check.stat }}</span>
+                <span class="mini-badge chat" *ngIf="p.chat">💬</span>
+                <span class="mini-badge calm-delta" *ngIf="getCalmDeltaLabel(p) as cd">🧠 {{ cd }}</span>
+                <span class="mini-badge fx" *ngIf="p.screenEffect">✨</span>
+                <span class="mini-badge end-true" *ngIf="p.endingType === 'true'">TRUE</span>
+                <span class="mini-badge end-normal" *ngIf="p.endingType === 'normal'">NORMAL</span>
+                <span class="mini-badge end-another" *ngIf="p.endingType === 'another'">ANOTHER</span>
+                <span class="mini-badge end-bitter" *ngIf="p.endingType === 'bitter'">BITTER</span>
+                <span class="mini-badge end-bad" *ngIf="p.endingType === 'bad'">BAD</span>
+              </div>
+            </div>
+
+            <div class="node-title">{{ p.title || '(無題)' }}</div>
+
+            <div class="node-edges" *ngIf="getEdgesOut(p.id).length > 0">
+              <button
+                type="button"
+                class="node-edge-chip"
+                *ngFor="let e of getEdgesOut(p.id)"
+                [ngClass]="'ec-' + e.kind"
+                [disabled]="!e.to"
+                (click)="$event.stopPropagation(); e.to && selectPassage(e.to, true)"
+                [title]="e.label + (e.conditionText ? ' [' + e.conditionText + ']' : '')"
+              >
+                <span *ngIf="e.kind === 'check-ok'">✓</span>
+                <span *ngIf="e.kind === 'check-fail'">✕</span>
+                <span *ngIf="e.kind === 'cond'">?</span>
+                <span *ngIf="e.kind === 'modal'">📱</span>
+                {{ e.to || e.label }}
+              </button>
+            </div>
+            <div class="node-terminal" *ngIf="getEdgesOut(p.id).length === 0">
+              🏁 エンディング終端
+            </div>
+
+            <div class="node-footer">
+              <span class="in-count">← {{ getEdgesIn(p.id).length }}箇所から遷移</span>
+              <button
+                type="button"
+                class="node-jump-btn"
+                (click)="$event.stopPropagation(); jumpToPassage(p.id)"
+              >
+                ▶ ジャンプ
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="error-box" *ngIf="loadError">{{ loadError }}</div>
+</div>

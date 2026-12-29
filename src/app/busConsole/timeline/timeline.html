@@ -1,0 +1,74 @@
+<div class="overlay" *ngIf="errorType"></div>
+
+<table class="timeline-table">
+  <tbody>
+    @for (stop of (isEditing ? editingStops() : stops()); track $index) {
+      <tr [class.passed-stop]="isEditing && $index <= currentStopIndex">
+        <!-- 停留所丸と縦線 -->
+        <td>
+          <div class="stop-circle" [ngClass]="{ 'first': $index === 0, 'last': $index === (isEditing ? editingStops().length : stops().length) - 1}" >
+            <div class="circle" [ngClass]="{ 'active': $index === currentStopIndex }">
+            </div>
+          </div>
+        </td>
+        <td>
+          @if (isEditing && $index > currentStopIndex) {
+            <div class="custom-select">
+              <select [ngModel]="stop.hour" (ngModelChange)="onHourChange(stop, $event)">
+                @for (h of hours; track h) {
+                  <option [value]="h">{{ h }}時</option>
+                }
+              </select>
+            </div>
+          } @else {
+            <span>{{ stop.hour }}時</span>
+          }
+        </td>
+        <td>
+          @if (isEditing && $index > currentStopIndex) {
+            <div class="custom-select">
+              <select [(ngModel)]="stop.minute">
+                @for (m of getMinutesForStop(stop); track m) {
+                  <option [value]="m">{{ m | number:'2.0' }}分</option>
+                }
+              </select>
+            </div>
+          } @else {
+            <span>{{ stop.minute | number:'2.0' }}分</span>
+          }
+        </td>
+        <td>
+          {{ stop.name }}
+          @if (isEditing && $index <= currentStopIndex) {
+            <span class="passed-tag">通過済</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+
+<!-- 保存 / リセットボタン -->
+<div class="button-group">
+  @if(isLogin){
+    @if(!isEditing){
+      <button type="button" class="tl-btn primary" (click)="startEditing()">運行スケジュールを編集</button>
+    } @else {
+      <button type="button" class="tl-btn primary" (click)="save()">保存</button>
+      <button type="button" class="tl-btn secondary" (click)="reset()">初期値に戻す</button>
+      <button type="button" class="tl-btn secondary" (click)="cancel()">キャンセル</button>
+    }
+  } @else {
+    <span class="auth-notice">🔒 運行スケジュールの編集には乗務員認証が必要です</span>
+  }
+</div>
+
+
+<app-error-popup 
+  [message]="errorMessage"
+  [type]="errorType"
+  (closed)="closeError()">
+</app-error-popup>
+
+<!-- <pre>{{ stops | json }}</pre> -->

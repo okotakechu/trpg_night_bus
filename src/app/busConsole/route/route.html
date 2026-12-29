@@ -1,0 +1,262 @@
+<div class="route-container">
+  <div class="route-map-card">
+    <div class="route-map-header">
+      <div class="route-map-title">
+        <span class="route-badge">運行ルート</span>
+        <span>新宿バスターミナル ➔ 和歌山駅</span>
+      </div>
+      <span class="route-mode-tag" [class.updated]="routeUpdate">
+        {{ routeUpdate ? '最適ルート適用中' : '通常ルート' }}
+      </span>
+    </div>
+
+    <div class="route-svg-wrap">
+      <svg
+        class="route-svg"
+        viewBox="0 0 900 480"
+        role="img"
+        aria-label="新宿から和歌山駅までの運行ルートマップ（現在地：浜松サービスエリア）"
+      >
+        <defs>
+          <!-- 海のグラデーション -->
+          <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c9e7f8" />
+            <stop offset="100%" stop-color="#9ad0ee" />
+          </linearGradient>
+          <!-- 陸のグラデーション -->
+          <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e5f0d8" />
+            <stop offset="100%" stop-color="#f6f2e2" />
+          </linearGradient>
+          <!-- ドロップシャドウ -->
+          <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1e293b" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <!-- 海 -->
+        <rect x="0" y="0" width="900" height="480" fill="url(#oceanGrad)" />
+
+        <!-- イラスト調の波模様 -->
+        <g class="ocean-waves" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round">
+          <path d="M 650 385 q 12 -6 24 0 t 24 0 t 24 0" />
+          <path d="M 735 335 q 10 -5 20 0 t 20 0" />
+          <path d="M 520 390 q 12 -6 24 0 t 24 0 t 24 0" />
+          <path d="M 410 415 q 12 -6 24 0 t 24 0" />
+          <path d="M 358 308 q 8 -4 16 0 t 16 0" />
+          <path d="M 85 435 q 12 -6 24 0 t 24 0" />
+        </g>
+
+        <!-- 海域ラベル -->
+        <text x="580" y="428" class="sea-label">太平洋（遠州灘）</text>
+        <text x="348" y="378" class="sea-label small">伊勢湾</text>
+
+        <!-- 本州のイラスト調シルエット -->
+        <path
+          d="M 0 0 L 890 0 L 885 110 C 875 155, 855 192, 822 206 C 804 212, 795 196, 798 175 C 800 158, 785 152, 774 168 C 768 182, 778 202, 765 212 C 748 220, 725 214, 712 222 C 708 250, 706 286, 686 294 C 668 298, 662 270, 666 236 C 650 220, 622 224, 604 252 C 584 278, 545 288, 496 290 C 464 292, 434 306, 392 318 C 382 320, 380 308, 396 300 C 418 290, 430 278, 420 268 C 406 258, 392 284, 378 282 C 368 280, 374 254, 360 242 C 344 234, 330 256, 328 286 C 326 312, 344 326, 358 336 C 364 344, 354 358, 332 366 C 304 378, 288 418, 266 446 C 244 468, 206 462, 186 436 C 170 412, 166 378, 174 350 C 182 326, 204 312, 198 294 C 192 278, 162 282, 134 294 C 95 308, 46 306, 0 314 Z"
+          fill="url(#landGrad)"
+          stroke="#5b9cc2"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
+
+        <!-- 淡路島・四国の一部 -->
+        <path
+          d="M 146 316 C 158 320, 162 344, 152 362 C 142 370, 134 356, 136 336 C 138 322, 140 315, 146 316 Z"
+          fill="url(#landGrad)"
+          stroke="#5b9cc2"
+          stroke-width="2"
+        />
+        <path
+          d="M 0 362 C 42 356, 86 368, 110 390 C 122 404, 114 432, 92 448 C 64 466, 28 474, 0 476 Z"
+          fill="url(#landGrad)"
+          stroke="#5b9cc2"
+          stroke-width="2"
+        />
+
+        <!-- 琵琶湖 -->
+        <path
+          d="M 266 202 C 276 204, 280 224, 272 242 C 266 254, 254 252, 254 238 C 254 222, 258 202, 266 202 Z"
+          fill="#a9d7f0"
+          stroke="#5b9cc2"
+          stroke-width="1.5"
+        />
+
+        <!-- 浜名湖 -->
+        <ellipse cx="458" cy="285" rx="11" ry="7" fill="#a9d7f0" stroke="#5b9cc2" stroke-width="1.4" />
+
+        <!-- イラスト調の富士山＆山並み -->
+        <g class="landmarks">
+          <!-- 富士山 -->
+          <polygon points="654,192 678,154 702,192" fill="#7c9eb8" stroke="#53758f" stroke-width="1.5" stroke-linejoin="round" />
+          <polygon points="670,167 678,154 686,167 682,165 678,169 674,165" fill="#ffffff" />
+          <text x="678" y="146" class="landmark-label">富士山</text>
+
+          <!-- 中部の山並み -->
+          <path d="M 526 218 L 542 196 L 558 218 Z" fill="#b7d3a8" stroke="#8eb47d" stroke-width="1.2" />
+          <path d="M 548 220 L 566 192 L 584 220 Z" fill="#a8c998" stroke="#82a872" stroke-width="1.2" />
+
+          <!-- 鈴鹿山脈 -->
+          <path d="M 294 226 L 310 204 L 326 226 Z" fill="#b7d3a8" stroke="#8eb47d" stroke-width="1.2" />
+          <path d="M 314 228 L 328 210 L 342 228 Z" fill="#a8c998" stroke="#82a872" stroke-width="1.2" />
+
+          <!-- 紀伊山地 -->
+          <path d="M 218 398 L 236 372 L 254 398 Z" fill="#b7d3a8" stroke="#8eb47d" stroke-width="1.2" />
+          <path d="M 240 402 L 256 380 L 272 402 Z" fill="#a8c998" stroke="#82a872" stroke-width="1.2" />
+        </g>
+
+        <!-- 参考都市名 -->
+        <g class="city-labels">
+          <text x="802" y="172">東京</text>
+          <text x="604" y="210">静岡</text>
+          <text x="348" y="200">名古屋</text>
+          <text x="212" y="246">京都</text>
+          <text x="150" y="286">大阪</text>
+        </g>
+
+        <!-- 通過済み区間：新宿 -> 粟ヶ岳トンネル -> 浜松SA -->
+        <path
+          class="route-traveled"
+          d="M 776 148 C 742 164, 712 198, 670 212 C 626 226, 594 242, 560 252 C 532 260, 506 266, 482 268"
+        />
+
+        <!-- 予定区間：通常ルート（浜松SA -> 鈴鹿トンネル -> 和歌山駅） -->
+        <g *ngIf="!routeUpdate">
+          <path
+            class="route-upcoming-glow"
+            d="M 482 268 C 446 262, 412 240, 376 240 C 346 240, 328 248, 310 252 C 272 260, 236 274, 214 298 C 198 318, 188 342, 178 364"
+          />
+          <path
+            class="route-upcoming"
+            d="M 482 268 C 446 262, 412 240, 376 240 C 346 240, 328 248, 310 252 C 272 260, 236 274, 214 298 C 198 318, 188 342, 178 364"
+          />
+        </g>
+
+        <!-- 予定区間：ルート更新後（浜松SA -> 三ケ日 -> 伊良湖岬 -> 伊勢湾海上 -> 鳥羽 -> 鈴鹿 -> 和歌山駅） -->
+        <g *ngIf="routeUpdate">
+          <!-- 元の通常ルートを薄く点線で残す -->
+          <path
+            class="route-old-ghost"
+            d="M 482 268 C 446 262, 412 240, 376 240 C 346 240, 328 248, 310 252"
+          />
+          <path
+            class="route-alert-glow"
+            d="M 482 268 C 454 282, 424 302, 392 314 L 348 336 C 326 342, 314 320, 316 290 C 318 272, 316 260, 310 252 C 272 260, 236 274, 214 298 C 198 318, 188 342, 178 364"
+          />
+          <path
+            class="route-alert"
+            d="M 482 268 C 454 282, 424 302, 392 314 L 348 336 C 326 342, 314 320, 316 290 C 318 272, 316 260, 310 252 C 272 260, 236 274, 214 298 C 198 318, 188 342, 178 364"
+          />
+          <!-- 伊良湖岬・鳥羽の地点ラベル -->
+          <circle cx="392" cy="314" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5" />
+          <text x="410" y="330" class="alert-spot-label">伊良湖岬</text>
+          <circle cx="348" cy="336" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5" />
+          <text x="308" y="362" class="alert-spot-label">伊勢・鳥羽</text>
+        </g>
+
+        <!-- 主要JCT・ICポイント（SA電光掲示板の案内地点と対応） -->
+        <g class="jct-markers">
+          <g transform="translate(416, 248)">
+            <circle r="3.8" class="jct-dot" />
+            <text x="2" y="17" text-anchor="middle" class="jct-label">豊田JCT</text>
+          </g>
+          <g transform="translate(350, 244)">
+            <circle r="3.8" class="jct-dot" />
+            <text x="8" y="17" text-anchor="middle" class="jct-label">四日市JCT</text>
+          </g>
+          <g transform="translate(278, 260)">
+            <circle r="3.8" class="jct-dot" />
+            <text x="10" y="17" text-anchor="middle" class="jct-label">土山IC</text>
+          </g>
+          <g transform="translate(232, 280)">
+            <circle r="3.8" class="jct-dot" />
+            <text x="16" y="17" text-anchor="middle" class="jct-label">草津JCT</text>
+          </g>
+        </g>
+
+        <!-- チェックポイント・停留所ノード -->
+        <!-- 新宿バスターミナル（出発地） -->
+        <g transform="translate(776, 148)">
+          <circle r="7" fill="#64748b" stroke="#ffffff" stroke-width="2.5" filter="url(#softShadow)" />
+          <g transform="translate(-54, -30)">
+            <rect x="0" y="0" width="108" height="22" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#94a3b8" stroke-width="1.2" />
+            <text x="54" y="15" text-anchor="middle" class="stop-label done">新宿バスターミナル</text>
+          </g>
+        </g>
+
+        <!-- 粟ヶ岳トンネル（通過済み） -->
+        <g transform="translate(560, 252)">
+          <circle r="5.5" fill="#64748b" stroke="#ffffff" stroke-width="2" />
+          <g transform="translate(-44, 12)">
+            <rect x="0" y="0" width="88" height="20" rx="5" fill="#ffffff" fill-opacity="0.9" stroke="#94a3b8" stroke-width="1" />
+            <text x="44" y="14" text-anchor="middle" class="stop-label small done">粟ヶ岳トンネル</text>
+          </g>
+        </g>
+
+        <!-- 鈴鹿トンネル（予定） -->
+        <g transform="translate(310, 252)">
+          <circle r="6" [attr.fill]="routeUpdate ? '#ef4444' : '#2563eb'" stroke="#ffffff" stroke-width="2" />
+          <g transform="translate(-40, -30)">
+            <rect x="0" y="0" width="80" height="20" rx="5" fill="#ffffff" fill-opacity="0.94" [attr.stroke]="routeUpdate ? '#ef4444' : '#3b82f6'" stroke-width="1.2" />
+            <text x="40" y="14" text-anchor="middle" class="stop-label small">鈴鹿トンネル</text>
+          </g>
+        </g>
+
+        <!-- 和歌山駅（目的地） -->
+        <g transform="translate(178, 364)">
+          <circle r="8" [attr.fill]="routeUpdate ? '#ef4444' : '#16a34a'" stroke="#ffffff" stroke-width="2.5" filter="url(#softShadow)" />
+          <g transform="translate(-42, 14)">
+            <rect x="0" y="0" width="84" height="23" rx="6" fill="#ffffff" fill-opacity="0.95" [attr.stroke]="routeUpdate ? '#ef4444' : '#16a34a'" stroke-width="1.5" />
+            <text x="42" y="16" text-anchor="middle" class="stop-label goal">和歌山駅</text>
+          </g>
+        </g>
+
+        <!-- ★ 現在地：浜松サービスエリア（パルス＋バスピン＋吹き出し） -->
+        <g transform="translate(482, 268)" class="current-marker">
+          <circle class="pulse-ring pulse-ring-1" r="14" />
+          <circle class="pulse-ring pulse-ring-2" r="14" />
+          <circle r="11" fill="#f97316" stroke="#ffffff" stroke-width="3" filter="url(#softShadow)" />
+          <circle r="4" fill="#ffffff" />
+
+          <!-- 現在地吹き出し -->
+          <g transform="translate(-88, -56)" filter="url(#softShadow)">
+            <rect x="0" y="0" width="176" height="36" rx="10" fill="#1e293b" stroke="#fb923c" stroke-width="2" />
+            <polygon points="82,36 94,36 88,44" fill="#1e293b" />
+            <text x="88" y="15" text-anchor="middle" class="here-tag">🚌 現在地</text>
+            <text x="88" y="30" text-anchor="middle" class="here-name">浜松サービスエリア</text>
+          </g>
+        </g>
+
+        <!-- 方位記号 -->
+        <g transform="translate(852, 46)" class="compass">
+          <circle r="20" fill="#ffffff" fill-opacity="0.82" stroke="#64748b" stroke-width="1.2" />
+          <polygon points="0,-13 4,0 0,-3 -4,0" fill="#ef4444" />
+          <polygon points="0,13 4,0 0,3 -4,0" fill="#64748b" />
+          <text x="0" y="-14" dy="-9" text-anchor="middle" class="compass-n">N</text>
+        </g>
+
+        <!-- 凡例 -->
+        <g transform="translate(18, 16)" filter="url(#softShadow)">
+          <rect x="0" y="0" width="194" height="84" rx="8" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="1.2" />
+          <line x1="14" y1="22" x2="42" y2="22" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+          <text x="50" y="26" class="legend-text">通過済み区間</text>
+
+          <line
+            x1="14"
+            y1="44"
+            x2="42"
+            y2="44"
+            [attr.stroke]="routeUpdate ? '#ef4444' : '#2563eb'"
+            stroke-width="4"
+            stroke-dasharray="6 4"
+            stroke-linecap="round"
+          />
+          <text x="50" y="48" class="legend-text">{{ routeUpdate ? '変更後の予定ルート' : 'これからの予定ルート' }}</text>
+
+          <circle cx="28" cy="66" r="6" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+          <text x="50" y="70" class="legend-text bold">現在地（浜松SA）</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>

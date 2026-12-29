@@ -1,0 +1,41 @@
+<!--homepage.html-->
+
+<section class="bus-shell">
+  <!-- Header -->
+  <header class="bus-header">
+    <div class="bus-container bus-header__inner">
+      <a class="bus-logo" href="javascript:void(0)" (click)="moveToTop()">
+        <img src="nanki_kotsu_logo.ico" alt="バス会社ロゴ" />
+        <span>南紀交通</span>
+      </a>
+
+      <div class="menu-wrapper">
+        <!-- ハンバーガーボタン -->
+        <button type="button" class="menu-toggle" aria-label="メニューを開く" (click)="toggleMenu()">☰</button>
+        <!-- ナビ -->
+        <nav class="bus-nav" [class.active]="isMenuOpen">
+          <ul>
+            <li><a href="javascript:void(0)" (click)="goToSection('reserve')">予約</a></li>
+            <li><a href="javascript:void(0)" (click)="goToSection('routes')">路線案内</a></li>
+            <li><a href="javascript:void(0)" (click)="goToSection('timetable')">時刻表・運賃</a></li>
+            <li><a href="javascript:void(0)" (click)="goToSection('news')">お知らせ</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="bus-main" (click)="closeMenu()">
+    @if (activeTab === 'home') {
+    <app-top (moveToTimeout)="moveToTimeout()" (init)="onChildInit()"></app-top>
+    }
+    @if (activeTab === 'timeout') {
+    <app-timeout (moveToTop)="moveToTop()"></app-timeout>
+    }
+  </main>
+
+  <!-- Footer -->
+  <footer class="bus-footer">
+    <p>© 20xx 南紀交通株式会社</p>
+  </footer>
+</section>
